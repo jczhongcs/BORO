@@ -16,6 +16,7 @@ htmlcov/
 # the public Git history.
 /data/raw/
 /data/pretrained/
+/release_assets/
 /data/processed/*
 !/data/processed/prsm/
 /data/processed/prsm/*

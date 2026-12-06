@@ -10,9 +10,15 @@ Run the following commands from the repository root after installing the environ
 
 ### Download public resources
 
-`download_data.py` fetches the supported BEIR collections and the E5 model files. It does not fetch the ADE or PrSM inputs, whose exact local files and access conditions are described in the data-source document.
+`download_data.py` fetches the supported BEIR collections and the E5 model files. The fixed ADE split (`boro-ade-fixed-split.tar.gz`) and the PrSM TopPIC candidate XML files and classical feature models (`boro-prsm-inputs.tar.gz`) are distributed as GitHub Release assets at [GitHub Releases](https://github.com/jczhongcs/BORO/releases).
 
 ```bash
+# Download ADE fixed split and PrSM inputs from the latest GitHub Release and extract at repo root.
+curl -L -O https://github.com/jczhongcs/BORO/releases/latest/download/boro-ade-fixed-split.tar.gz
+curl -L -O https://github.com/jczhongcs/BORO/releases/latest/download/boro-prsm-inputs.tar.gz
+tar -xzf boro-ade-fixed-split.tar.gz
+tar -xzf boro-prsm-inputs.tar.gz
+
 # Download all supported BEIR collections and intfloat/e5-small-v2.
 python scripts/download_data.py --resource all
 

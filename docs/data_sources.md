@@ -45,7 +45,7 @@ ADE preparation requires the local `data/raw/ade/train.jsonl` and `test.jsonl`. 
 
 ## Version and SHA-256 manifest
 
-`data/manifest.json` uses schema `boro-data-manifest-v1` and currently labels the snapshot `boro-paper-snapshot-2026-10-18`. Each entry records a project-relative path, category, byte size, and SHA-256 digest. The current snapshot covers files under `data/raw`, `data/processed`, `data/pretrained`, and `data/source`; the manifest file itself is excluded. The manifest is a record of the data used for a result set, so replacing an input requires a new snapshot and a new manifest commit.
+`data/manifest.json` uses schema `boro-data-manifest-v1` and currently labels the snapshot `boro-paper-snapshot-2026-10-31`. Each entry records a project-relative path, category, byte size, and SHA-256 digest. The current snapshot covers files under `data/raw`, `data/processed`, `data/pretrained`, and `data/source`; the manifest file itself is excluded. The manifest is a record of the data used for a result set, so replacing an input requires a new snapshot and a new manifest commit.
 
 To verify the complete manifest without downloading anything:
 
@@ -71,11 +71,21 @@ PY
 
 ## ADE detection
 
-The ADE copy is in `data/raw/ade/train.jsonl` and `data/raw/ade/test.jsonl`. It is a binary classification version of ADE Corpus V2 (Gurulingappa et al., 2012). An upstream mirror is available at [ADE Benchmark Corpus v2](https://huggingface.co/datasets/ade-benchmark-corpus/ade_corpus_v2). The local JSONL files preserve the splits and label fields used by `boro.ade`; downloading the upstream corpus alone does not recreate these files.
+The ADE copy is in `data/raw/ade/train.jsonl` and `data/raw/ade/test.jsonl`. It is a binary classification version of ADE Corpus V2 (Gurulingappa et al., 2012). An upstream mirror is available at [ADE Benchmark Corpus v2](https://huggingface.co/datasets/ade-benchmark-corpus/ade_corpus_v2). Because downloading the upstream corpus alone does not recreate the exact fixed split used by `boro.ade`, the fixed `train.jsonl` and `test.jsonl` files are distributed via [GitHub Releases](https://github.com/jczhongcs/BORO/releases) as `boro-ade-fixed-split.tar.gz` (SHA-256: `0485ffabf4d9c45e164771aa281204f61e5942fd07e89276c9065b1c26313831`). Extract it from the repository root:
+
+```bash
+curl -L -O https://github.com/jczhongcs/BORO/releases/latest/download/boro-ade-fixed-split.tar.gz
+tar -xzf boro-ade-fixed-split.tar.gz
+```
 
 ## PrSM rescoring
 
-The candidate XML files used by the experiments are in `data/raw/prsm/train` and `data/raw/prsm/test`. File mappings and labels are recorded in `data/processed/prsm/train_files.csv` and `data/processed/prsm/test_files.csv`; both manifests include SHA-256 hashes. The original vendor mass-spectrometry files are not included.
+The candidate XML files used by the experiments are in `data/raw/prsm/train` and `data/raw/prsm/test`, and the four classical feature models are in `data/pretrained/prsm`. File mappings and labels are recorded in `data/processed/prsm/train_files.csv` and `data/processed/prsm/test_files.csv`; both manifests include SHA-256 hashes. The original vendor mass-spectrometry files are not included. The TopPIC candidate XML files and pretrained feature models required by `prepare_data.py --task prsm` are distributed via [GitHub Releases](https://github.com/jczhongcs/BORO/releases) as `boro-prsm-inputs.tar.gz` (SHA-256: `263df4e4871276636a32de24d17aba09bf3932dad14c1c06b0225e22fc01f791`). Extract it from the repository root:
+
+```bash
+curl -L -O https://github.com/jczhongcs/BORO/releases/latest/download/boro-prsm-inputs.tar.gz
+tar -xzf boro-prsm-inputs.tar.gz
+```
 
 The paper uses the dataset label `FB_TO`. The local files use the historical identifier `FB_TeO`, so `FB_TO_1`–`FB_TO_3` correspond to `FB_TeO_1.xml`–`FB_TeO_3.xml`.
 
