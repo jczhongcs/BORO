@@ -32,6 +32,16 @@ The demo generates dataset 7103, fits the training-only reference scorer, trains
 
 Recall above is reported as a fraction (8.0106% for seed 7103); Figure 2e reports the mean across all 20 datasets.
 
+## Run on your own data
+
+To train BORO on custom binary-labelled text data, place `train.jsonl` and `test.jsonl` in a directory with one JSON object per line containing `text` (string) and `label` (`0` or `1`), then run:
+
+```bash
+python -m boro.ade.train --data-dir /path/to/your_data --output-dir review_runs/custom_ade --seeds 20260417
+```
+
+The command deduplicates and splits the training data internally, trains BORO with a linear TF-IDF/SVD scorer, and writes `metrics.json`, `val_predictions.csv`, `test_predictions.csv` and `model.pt` under `review_runs/custom_ade/boro/seed_20260417/`. For custom dense feature matrices, `BOROLoss` in `src/boro/ade/loss.py` can be imported directly into a PyTorch training loop.
+
 ## Reproduce the analyses
 
 - [Run the training, evaluation and plotting commands](docs/reproducibility.md). The numerical figures use the included source tables and [Source Data workbook](data/source/NC_Source_Data.xlsx).

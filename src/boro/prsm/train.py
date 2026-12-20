@@ -39,7 +39,9 @@ def main():
     core.set_global_seed(args.seed)
     run.mkdir(parents=True)
     core.train_model(data, str(run/"model.pkl"), request["loss"], str(run),
-                     loss_method='boro', optimizer_method='adam')
+                     loss_method='boro', optimizer_method='adam',
+                     learning_rate=request.get("learning_rate", 0.001),
+                     margin_learning_rate=request.get("margin_learning_rate", 1e-5))
     (run/"config.json").write_text(json.dumps({**request, "seed":args.seed, "method":args.method},indent=2)+"\n")
 
 if __name__ == "__main__":

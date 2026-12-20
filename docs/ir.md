@@ -22,7 +22,7 @@ python -m boro.ir.train --check-inputs --config experiments/ir/in_domain.yaml \
   negative_sampling.name=bm25 negative_sampling.use_bm25=true
 ```
 
-The check verifies the E5 files and the three precomputed BM25 candidate pools against the byte sizes and SHA-256 digests in `data/manifest.json`. It skips BEIR corpus loading, training and GPU allocation. Each BM25 run samples from the first 50 of 100 frozen candidates per query. Missing or changed pools stop the run. Random-negative runs only need the E5 checks. The encoder loads local files only.
+The check verifies the E5 files and the three precomputed BM25 candidate pools against the byte sizes and SHA-256 digests in `data/manifest.json`. It skips BEIR corpus loading, training and GPU allocation. Each BM25 run samples uniformly from the first 50 entries of a frozen BM25 candidate pool containing up to 100 non-relevant documents. Missing or changed pools stop the run. Random-negative runs only need the E5 checks. The encoder loads local files only.
 
 ## In-domain runs
 

@@ -196,7 +196,7 @@ def run_one_variant(seed: int, variant: str, cfg: Config, data_dir: Path, output
     run_dir = output_dir / variant / f'seed_{seed}'
     metrics_path = run_dir / 'metrics.json'
     if metrics_path.exists() and (not force):
-        return json.loads(metrics_path.read_text(encoding='utf-8'))
+        raise FileExistsError(f"Metrics already exist at {metrics_path}. Specify a new --output-dir or pass --force.")
     set_seed(seed)
     run_dir.mkdir(parents=True, exist_ok=True)
     protocol = build_clean_protocol(data_dir, seed)

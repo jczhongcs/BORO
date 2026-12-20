@@ -258,7 +258,7 @@ def run_one(seed: int, cfg: Config, data_dir: Path, output_dir: Path, force: boo
     run_dir = output_dir / OUTPUT_METHOD_DIR / f'seed_{seed}'
     metrics_path = run_dir / 'metrics.json'
     if metrics_path.exists() and (not force):
-        return json.loads(metrics_path.read_text())
+        raise FileExistsError(f"Metrics already exist at {metrics_path}. Specify a new --output-dir or pass --force.")
     set_seed(seed)
     run_dir.mkdir(parents=True, exist_ok=True)
     protocol = build_clean_protocol(data_dir, seed)

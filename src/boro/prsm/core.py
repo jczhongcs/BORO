@@ -112,8 +112,8 @@ class ResNeXt(nn.Module):
             x = block(x)
         return torch.sigmoid(self.fc_output(x)).squeeze(-1)
 
-def build_optimizer(model, loss_method, criterion, optimizer_method='adam'):
-    return optim.Adam([{'params': [p for p in model.parameters() if p is not model.margin], 'lr': 0.001}, {'params': [model.margin], 'lr': 1e-5}])
+def build_optimizer(model, loss_method, criterion, optimizer_method='adam', learning_rate=0.001, margin_learning_rate=1e-5):
+    return optim.Adam([{'params': [p for p in model.parameters() if p is not model.margin], 'lr': float(learning_rate)}, {'params': [model.margin], 'lr': float(margin_learning_rate)}])
 
 def build_training_loss(loss_method, loss_config, data_len=None, pos_len=None):
     if loss_method != 'boro':
@@ -123,7 +123,7 @@ def build_training_loss(loss_method, loss_config, data_len=None, pos_len=None):
 def maybe_update_optimizer(optimizer, loss_method, optimizer_method, epoch):
     return None
 
-def train_model(dataset, model_output_path, loss_config, history_dir, loss_method='boro', optimizer_method='adam'):
+def train_model(dataset, model_output_path, loss_config, history_dir, loss_method='boro', optimizer_method='adam', learning_rate=0.001, margin_learning_rate=1e-5):
     if loss_method != 'boro':
         raise ValueError('Expected BORO')
     data = dataset
@@ -146,7 +146,7 @@ def train_model(dataset, model_output_path, loss_config, history_dir, loss_metho
     if criterion_metadata:
         print('criterion_metadata:', criterion_metadata)
     criterion.initialize_history(all_y)
-    optimizer = build_optimizer(model, loss_method, criterion, optimizer_method)
+    optimizer = build_optimizer(model, loss_method, criterion, optimizer_method, learning_rate=learning_rate, margin_learning_rate=margin_learning_rate)
     print('optimizer:', optimizer.__class__.__name__)
     auc_history = []
     loss_history = []
