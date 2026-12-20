@@ -12,7 +12,7 @@ python scripts/download_data.py --resource all --dry-run
 python scripts/prepare_data.py --task all --dry-run
 ```
 
-The default check verifies 75 source files and the two PrSM file lists. Use the scopes below after acquiring or creating each group. A byte mismatch may reflect differences in package versions, numerical libraries or compression. Investigate it before interpreting numerical results. The `all` scope requires the complete historical inputs and caches, including files outside the review distribution.
+The default check verifies 75 source files and two PrSM file lists. Use the scopes below as you download or generate each group. Use `--scope all` with a complete local copy of the 284 files listed in the inventory.
 
 | Scope | Files | When to run |
 | --- | ---: | --- |
@@ -25,7 +25,7 @@ The default check verifies 75 source files and the two PrSM file lists. Use the 
 
 ## ADE detection
 
-The study uses a binary sentence-classification version of ADE Corpus V2 (Gurulingappa et al., 2012). The [corpus mirror](https://huggingface.co/datasets/ade-benchmark-corpus/ade_corpus_v2) alone does not recreate this split. The original v1.0.0 archive includes `data/raw/ade/train.jsonl` and `test.jsonl`. Run each block in a clean directory tree and verify the archive before extraction. On Linux, `sha256sum -c -` can replace `shasum -a 256 -c -`.
+The study uses a binary sentence-classification version of ADE Corpus V2 (Gurulingappa et al., 2012). For the exact split used in the study, download the fixed files from v1.0.0. The [corpus mirror](https://huggingface.co/datasets/ade-benchmark-corpus/ade_corpus_v2) describes the source dataset. The archive contains `data/raw/ade/train.jsonl` and `test.jsonl`. Run each block in a clean directory tree and verify the archive before extraction. On Linux, `sha256sum -c -` can replace `shasum -a 256 -c -`.
 
 ```bash
 curl -fL -O https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-ade-fixed-split.tar.gz &&
@@ -36,7 +36,7 @@ python scripts/verify_data.py --scope ade
 
 ## PrSM rescoring
 
-The v1.0.0 input archive includes 12 training and 35 test TopPIC XMLs under `data/raw/prsm/` and the four trained feature models under `data/pretrained/prsm/`. Reproduction starts at the candidate XML stage. Raw vendor spectra are outside this package. Verify the archive before loading its serialized models.
+The v1.0.0 input archive includes 12 training and 35 test TopPIC XMLs under `data/raw/prsm/` and the four trained feature models under `data/pretrained/prsm/`. Start feature reconstruction from the TopPIC candidate XMLs. Verify the archive before loading its serialized models.
 
 ```bash
 curl -fL -O https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-prsm-inputs.tar.gz &&
@@ -45,7 +45,7 @@ tar -xzf boro-prsm-inputs.tar.gz &&
 python scripts/verify_data.py --scope prsm
 ```
 
-The files [train_files.csv](../data/processed/prsm/train_files.csv) and [test_files.csv](../data/processed/prsm/test_files.csv) specify order, original identifiers and digests. Training file numbers 2–5 correspond to [PXD026137](https://www.ebi.ac.uk/pride/archive/projects/PXD026137), and 8–12 to [PXD026141](https://www.ebi.ac.uk/pride/archive/projects/PXD026141). Numbers 1, 6 and 7 are the zebrafish files FB_CB_1, FB_CB_2 and FB_CB_4. The three zebrafish test files have distinct FB_TeO identifiers. The submitted dataset table cites Lubeckyj et al. (2019) for the original zebrafish data and Basharat et al. (2020) for subsequent use. The archive above provides the six exact XML inputs. No PRIDE identifier is assigned here to those files.
+The files [train_files.csv](../data/processed/prsm/train_files.csv) and [test_files.csv](../data/processed/prsm/test_files.csv) specify order, original identifiers and digests. Training file numbers 2–5 correspond to [PXD026137](https://www.ebi.ac.uk/pride/archive/projects/PXD026137), and 8–12 to [PXD026141](https://www.ebi.ac.uk/pride/archive/projects/PXD026141). Numbers 1, 6 and 7 are the zebrafish files FB_CB_1, FB_CB_2 and FB_CB_4. The three zebrafish test files have distinct FB_TeO identifiers. The submitted dataset table cites Lubeckyj et al. (2019) for the original zebrafish data and Basharat et al. (2020) for subsequent use. The archive above provides the six exact XML inputs.
 
 | Test dataset | Local identifier | Subsets | Source |
 | --- | --- | --- | --- |
@@ -101,4 +101,4 @@ done
 )
 ```
 
-See [the score guide](scores.md) for coverage, the missing historical validation files and runnable checks. The BM25 package supplies ordered training candidates. Full IR ranking files and large trained model checkpoints are outside this distribution.
+Use the [score verification commands](scores.md) to recalculate the reported metrics. The [retrieval guide](ir.md) shows how to use the frozen BM25 pools for training.

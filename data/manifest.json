@@ -4,15 +4,15 @@
   "manifest_path": "data/manifest.json",
   "notes": [
     "The base commit identifies the parent code, and source_snapshot identifies the inherited local data inventory.",
-    "Raw, processed and pretrained digests remain unchanged. Most of these files are external to Git.",
-    "The review inventory adds NC_Source_Data.xlsx and records LF-normalized bytes for three CSVs. The inventory excludes itself.",
+    "For data preparation and the corresponding SHA-256 checks, see docs/data_sources.md.",
+    "The inventory includes NC_Source_Data.xlsx and records LF-normalized bytes for three CSVs.",
     "Companion archive checksums are in docs/asset-checksums.txt."
   ],
   "provenance": {
     "ade": {
       "upstream": "https://huggingface.co/datasets/ade-benchmark-corpus/ade_corpus_v2",
       "version": "local_split_snapshot",
-      "notes": "The upstream mirror alone does not recreate the project-preserved train/test JSONL files."
+      "notes": "The v1.0.0 ADE archive provides the fixed train and test JSONL files."
     },
     "prsm": {
       "upstream_access": [

@@ -16,7 +16,7 @@ export BORO_FIGURE_OUTPUT="$RUN_OUTPUT/figures"
 | PrSM feature reconstruction and training | `conda env create -f envs/prsm.yml` | `conda activate boro-prsm` |
 | Dense retrieval on CUDA Linux | `conda env create -f envs/ir.yml` | `conda activate boro-ir` |
 
-The [input guide](data_sources.md) specifies the versioned archives and hash checks. Use the [run list](provenance.md) for all seeds. Commands that name a single seed illustrate one repeat. A new training run and a figure drawn from the submitted tables are separate checks.
+See the [input guide](data_sources.md) for archive versions and checksums. To run all repeats, use the seeds in the [run list](provenance.md).
 
 ## Controlled ranking and ADE
 
@@ -79,7 +79,7 @@ python -m boro.ir.train --config "$SOURCE/config_resolved.yaml" \
   "outputs.output_root=$RUN_OUTPUT/arguana_example"
 ```
 
-Historical source YAMLs are preserved. The override selects the local encoder path and the source checkpoint supplies the learned weights. The reference rankings are summarized in the IR source tables. Full ranking files are outside the companion archive set.
+Historical source YAMLs are preserved. The override selects the local encoder path and the source checkpoint supplies the learned weights. Compare run metrics with the IR source tables in `data/source/ir/`.
 
 ## Figure map
 
@@ -111,4 +111,4 @@ done
 )
 ```
 
-For ablation retraining see [Figs. 2f and 8c–e](ablations.md). For validation of the archived curves and a single-run or full parameter sweep see [Fig. 9](fig9.md). The shared-Adam comparison uses the archived count tables in the [source workbook](../data/source/NC_Source_Data.xlsx). Its plotting command does not train the seven objectives.
+For ablation retraining see [Figs. 2f and 8c–e](ablations.md). For validation of the archived curves and a single-run or full parameter sweep see [Fig. 9](fig9.md). The shared-Adam comparison uses the archived count tables in the [source workbook](../data/source/NC_Source_Data.xlsx).

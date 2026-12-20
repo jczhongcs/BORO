@@ -61,7 +61,7 @@ for TARGET in arguana dbpedia-entity scidocs; do
 done
 ```
 
-Use the same source checkpoint for all three targets at a given seed. Target evaluation uses the resolved source parameters and zero update steps. For the remaining seeds repeat from source training with `SEED=43` through `46`. The saved files under `experiments/ir/source/boro/` are historical source configurations. The loader resolves their Hub ID to the local E5 directory and supplies missing registry metadata in memory. An optional preflight for one historical configuration is
+Use the same source checkpoint for all three targets at a given seed. Target evaluation uses the resolved source parameters and zero update steps. For the remaining seeds repeat from source training with `SEED=43` through `46`. The saved files under `experiments/ir/source/boro/` are historical source configurations. The loader maps the Hub ID to the local E5 directory and sets the evaluation metric at runtime. An optional preflight for one historical configuration is
 
 ```bash
 python -m boro.ir.train --check-inputs --config experiments/ir/source/boro/seed_42.yaml \
@@ -70,4 +70,4 @@ python -m boro.ir.train --check-inputs --config experiments/ir/source/boro/seed_
 
 ## Expected outputs
 
-The source run saves `last_model/` and `config_resolved.yaml`. Source-only metrics are empty by design. Each evaluated run writes `metrics.json`, `rankings.tsv` and its resolved configuration. Compare the metrics for the same seed, dataset and sampler against the BORO rows in `data/source/ir/main_per_seed.csv`. The internal loss name `arl` identifies BORO in the retrieval settings.
+The source run saves `last_model/` and `config_resolved.yaml`. Each target evaluation writes `metrics.json`, `rankings.tsv` and its resolved configuration. Compare the metrics for the same seed, dataset and sampler against the BORO rows in `data/source/ir/main_per_seed.csv`. The internal loss name `arl` identifies BORO in the retrieval settings.

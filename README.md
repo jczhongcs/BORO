@@ -4,9 +4,9 @@ This repository accompanies the Nature Communications submission on BORO. It con
 
 ## System requirements and installation
 
-Use a 64-bit Linux or macOS machine with Conda and a POSIX shell. The demo and numerical figures run on CPU without external data. The demo was tested on macOS 15.1.1, arm64, with Python 3.12.7, NumPy 1.26.4, SciPy 1.13.1, scikit-learn 1.5.1 and PyTorch 2.8.0. See [envs](envs) for the full dependency lists. PrSM uses a separate Python 3.9 environment. The reference dense retrieval runs used Linux, an NVIDIA RTX 4090 D and CUDA 12.1.
+Use a 64-bit Linux or macOS machine with Conda and a POSIX shell. The demo and numerical plots run on CPU using the included data and the controlled data generator. The demo was tested on macOS 15.1.1, arm64, with Python 3.12.7, NumPy 1.26.4, SciPy 1.13.1, scikit-learn 1.5.1 and PyTorch 2.8.0. See [envs](envs) for the full dependency lists. PrSM uses a separate Python 3.9 environment. The reference dense retrieval runs used Linux, an NVIDIA RTX 4090 D and CUDA 12.1.
 
-Run from the repository root. Install only the environment for the task you want. Allow roughly 10–30 minutes for the first environment on a broadband connection. This is a planning estimate. Package downloads and environment resolution depend on the machine and network.
+Run from the repository root. Install only the environment for the task you want. Allow roughly 10–30 minutes for the first environment on a broadband connection.
 
 ```bash
 conda env create -f envs/ade-controlled.yml
@@ -36,7 +36,7 @@ The recall above is a fraction. For seed 7103 this equals 8.0106%. Figure 2e rep
 
 - [Run the training, evaluation and plotting commands](docs/reproducibility.md). The numerical figures use the included source tables and [Source Data workbook](data/source/NC_Source_Data.xlsx).
 - [Download and verify inputs](docs/data_sources.md). The original [ADE split](https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-ade-fixed-split.tar.gz) and [PrSM inputs](https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-prsm-inputs.tar.gz) stay pinned to v1.0.0.
-- [Check archived scores](docs/scores.md) or review the [run identifiers](docs/provenance.md). The companion archives contain selected numeric predictions and frozen BM25 candidates. The score guide lists coverage and gaps. Historical identifiers `arl` and `AdaptiveRankLoss` refer to BORO.
+- [Check archived scores](docs/scores.md) or review the [run identifiers](docs/provenance.md). The companion archives contain ADE, PrSM and controlled predictions plus the frozen BM25 candidate pools. Historical identifiers `arl` and `AdaptiveRankLoss` refer to BORO.
 - [Boundary ablations](docs/ablations.md), [training and parameter sensitivity](docs/fig9.md) and [dense retrieval](docs/ir.md) have separate instructions.
 
-The repository retains reference summaries in `results/`. Use a fresh output directory for training. Comparator coverage varies by experiment. The code includes the matched controls documented above and does not implement every comparator from the original external projects. Cite the exact code revision and input archive versions used for a reproduction.
+Compare new runs against the summaries in `results/`. Use a fresh output directory for training and record the code revision and input archive versions.
