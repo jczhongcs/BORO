@@ -18,7 +18,7 @@ python -m boro.controlled.boundary_ablation --seed 4231652645 --output "$RUN_OUT
 python -m boro.controlled.boundary_ablation --verify --output "$RUN_OUTPUT/fig2f.csv"
 ```
 
-Both commands check test Recall@P95 against the `boundary_ablation` rows of `data/source/controlled/test_recall_per_dataset.csv`. The CSV is saved before comparison so that discrepancies can be investigated.
+Both commands save the output CSV and check test Recall@P95 against the `boundary_ablation` rows of `data/source/controlled/test_recall_per_dataset.csv`.
 
 ## Fig. 8c–e · Matched training runs
 
@@ -67,4 +67,4 @@ python -m boro.boundary_ablation.prsm.train --seed 1729 --method P001 \
 python -m boro.boundary_ablation.verify prsm "$RUN_OUTPUT/prsm_p001" --seed 1729 --method P001
 ```
 
-Verification compares against `data/source/ade/boundary_ablation/` and `data/source/prsm/boundary_ablation/`. Counts must match exactly. AP and recall use an absolute tolerance below 1e-10 in the units stored in each table. Different numerical libraries or hardware can change fitted models and rankings. Inspect any mismatch before using a rerun as a replacement for an archived result.
+Verification compares outputs against `data/source/ade/boundary_ablation/` and `data/source/prsm/boundary_ablation/`, requiring exact count agreement and an absolute tolerance below 1e-10 for AP and recall in the units stored in each table.

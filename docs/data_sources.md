@@ -4,7 +4,7 @@ Begin at the repository root. The [reproduction guide](reproducibility.md) lists
 
 ## Inventory
 
-The snapshot label in [data/manifest.json](../data/manifest.json) is `boro-nc-review-d5067ac`. The inventory covers 75 source files, 52 raw inputs, 10 pretrained files and 147 processed files. The latter groups include externally obtained and derived files. The historical inventory and parent Git revision are identified separately. CSV digests refer to LF line endings. The Source Data workbook preserves the submitted values and sheet layout.
+The snapshot label in [data/manifest.json](../data/manifest.json) is `boro-v1.1.0`. The inventory covers 75 source files, 52 raw inputs, 10 pretrained files and 147 processed files (combining externally obtained inputs and derived caches). CSV digests use LF line endings, and `data/source/NC_Source_Data.xlsx` stores the manuscript Source Data workbook.
 
 ```bash
 python scripts/verify_data.py
@@ -36,7 +36,7 @@ python scripts/verify_data.py --scope ade
 
 ## PrSM rescoring
 
-The v1.0.0 input archive includes 12 training and 35 test TopPIC XMLs under `data/raw/prsm/` and the four trained feature models under `data/pretrained/prsm/`. Start feature reconstruction from the TopPIC candidate XMLs. Verify the archive before loading its serialized models.
+The v1.0.0 input archive includes 12 training and 35 test TopPIC XMLs under `data/raw/prsm/` and the four trained feature models under `data/pretrained/prsm/`. Start feature reconstruction from the TopPIC candidate XMLs. Verify the archive checksum before extraction.
 
 ```bash
 curl -fL -O https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-prsm-inputs.tar.gz &&

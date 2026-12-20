@@ -62,7 +62,7 @@ python -m boro.prsm.evaluate --model "$RUN_OUTPUT/prsm/seed_$SEED/model.pkl" \
   --output-dir "$RUN_OUTPUT/prsm_eval_$SEED"
 ```
 
-Expect 105 rows in `counts.csv` per seed, covering 35 test files and three FDR limits. Compare to the BORO rows for that seed in `data/source/prsm/fdr_per_file.csv`. Use 1729, 3407, 4969 and 7919 for the other four repeats. The historical fold IDs in the reconstructed training cache are per-file annotations. The main BORO run uses all 12 training files.
+Expect 105 rows in `counts.csv` per seed, covering 35 test files and three FDR limits. Compare against the BORO rows for that seed in `data/source/prsm/fdr_per_file.csv`. Use seeds 1729, 3407, 4969 and 7919 for the other four repeats.
 
 ## Dense retrieval
 
@@ -79,11 +79,11 @@ python -m boro.ir.train --config "$SOURCE/config_resolved.yaml" \
   "outputs.output_root=$RUN_OUTPUT/arguana_example"
 ```
 
-Historical source YAMLs are preserved. The override selects the local encoder path and the source checkpoint supplies the learned weights. Compare run metrics with the IR source tables in `data/source/ir/`.
+Reference source configurations are provided under `experiments/ir/source/boro/`. The command above loads the local encoder files and applies the trained source checkpoint weights. Compare run metrics with the IR source tables in `data/source/ir/`.
 
 ## Figure map
 
-The map uses the submitted NC numbering. Some module names predate that numbering. The numerical panels read the archived inputs directly. The conceptual schematic in Fig. 1 and workflow artwork in Figs. 3a, 4d and 6c are manuscript illustrations. Use the manuscript for the final layouts.
+The table below maps each manuscript figure to its plotting module under `boro.figures`. The numerical panels read the repository source tables and Source Data workbook directly; Fig. 1 and the workflow schematics in Figs. 3a, 4d and 6c are manuscript illustrations.
 
 | Submitted figure | Module under `boro.figures` | Main input or purpose |
 | --- | --- | --- |

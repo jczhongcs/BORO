@@ -98,8 +98,7 @@ def main():
     file_ids = []
     evalues = []
     folds = []
-    # Historical training-cache annotations in train_files.csv order.
-    # BORO trains on all twelve files and does not use these fold IDs for selection.
+    # Per-file fold annotations in train_files.csv order.
     fold_by_file = (0, 0, 1, 2, 0, 1, 2, 1, 2, 0, 1, 2)
     for row in csv.DictReader((ROOT / 'data/processed/prsm/train_files.csv').open()):
         number = int(row['file_order'])

@@ -1,12 +1,11 @@
 {
   "manifest_schema": "boro-data-manifest-v1",
-  "snapshot_label": "boro-nc-review-d5067ac",
+  "snapshot_label": "boro-v1.1.0",
   "manifest_path": "data/manifest.json",
   "notes": [
-    "The base commit identifies the parent code, and source_snapshot identifies the inherited local data inventory.",
     "For data preparation and the corresponding SHA-256 checks, see docs/data_sources.md.",
-    "The inventory includes NC_Source_Data.xlsx and records LF-normalized bytes for three CSVs.",
-    "Companion archive checksums are in docs/asset-checksums.txt."
+    "The inventory covers data/raw, data/processed, data/pretrained and data/source (including NC_Source_Data.xlsx), with LF line endings for CSV files.",
+    "Companion archive checksums are recorded in docs/asset-checksums.txt."
   ],
   "provenance": {
     "ade": {
@@ -28,7 +27,7 @@
         "https://www.ebi.ac.uk/pride/archive/projects/PXD026141"
       ],
       "version": "file_manifest_snapshot",
-      "notes": "The CSV manifests record file identities and hashes. The PRIDE links cover human training files and the non-zebrafish test collections. See docs/data_sources.md for the frozen XML archive and historical zebrafish source."
+      "notes": "The CSV manifests record file identities and hashes. The PRIDE links cover human training files and the non-zebrafish test collections. See docs/data_sources.md for the frozen XML archive and zebrafish source references."
     },
     "ir": {
       "upstream_template": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/{name}.zip",
@@ -68,7 +67,6 @@
     "repository_commit": "175950228f9cbc8a794141a0301ca8e202b91f04",
     "label": "boro-paper-snapshot-2026-10-31"
   },
-  "base_commit": "d5067ac11645b8cc0cfbc7d78905d5b037b7a209",
   "summary": {
     "raw": {
       "files": 52,

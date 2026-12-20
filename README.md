@@ -21,7 +21,7 @@ python scripts/verify_data.py
 python scripts/demo.py
 ```
 
-The demo generates dataset 7103, fits the training-only reference scorer, trains BORO for 45 passes and checks 20 initial and final validation and test metrics against the archived run. It creates a fresh directory under `review_runs/` each time. Look in its `boro/seed_7103/` subdirectory for `trajectory.csv`, `scores.npz`, `final_state.pt` and `result.json`. One CPU run took 19.5 seconds after installation. The script checks an absolute tolerance of 0.000001 and reports differences.
+The demo generates dataset 7103, fits the training-only reference scorer, trains BORO for 45 passes and checks 20 initial and final validation and test metrics against the archived run. It creates a fresh directory under `review_runs/` each time. Look in its `boro/seed_7103/` subdirectory for `trajectory.csv`, `scores.npz`, `final_state.pt` and `result.json`. One CPU run took 19.5 seconds after installation. The script verifies all 20 metrics within an absolute tolerance of `1e-6`.
 
 | Final test metric | Reference |
 | --- | ---: |
@@ -30,13 +30,13 @@ The demo generates dataset 7103, fits the training-only reference scorer, trains
 | Accepted observations | 507 |
 | Average precision | 0.7720046518 |
 
-The recall above is a fraction. For seed 7103 this equals 8.0106%. Figure 2e reports the mean across 20 datasets. A validation-selected threshold applied to a test set answers a different question.
+Recall above is reported as a fraction (8.0106% for seed 7103); Figure 2e reports the mean across all 20 datasets.
 
 ## Reproduce the analyses
 
 - [Run the training, evaluation and plotting commands](docs/reproducibility.md). The numerical figures use the included source tables and [Source Data workbook](data/source/NC_Source_Data.xlsx).
 - [Download and verify inputs](docs/data_sources.md). The original [ADE split](https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-ade-fixed-split.tar.gz) and [PrSM inputs](https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-prsm-inputs.tar.gz) stay pinned to v1.0.0.
-- [Check archived scores](docs/scores.md) or review the [run identifiers](docs/provenance.md). The companion archives contain ADE, PrSM and controlled predictions plus the frozen BM25 candidate pools. Historical identifiers `arl` and `AdaptiveRankLoss` refer to BORO.
+- [Check archived scores](docs/scores.md) or review the [run identifiers](docs/provenance.md). The companion archives contain ADE, PrSM and controlled predictions plus the frozen BM25 candidate pools. Internal identifiers `arl` and `AdaptiveRankLoss` refer to BORO.
 - [Boundary ablations](docs/ablations.md), [training and parameter sensitivity](docs/fig9.md) and [dense retrieval](docs/ir.md) have separate instructions.
 
 Compare new runs against the summaries in `results/`. Use a fresh output directory for training and record the code revision and input archive versions.

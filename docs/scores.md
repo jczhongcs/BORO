@@ -12,16 +12,16 @@ Within each dataset, sort stably by descending model score or ascending TopPIC E
 
 ## Adverse drug event detection
 
-`boro-ade-scores.tar.gz` contains 115 test and 105 validation CSV files in `review_scores/ade/<method>/seed_<seed>/` and `review_scores/ade/ablation/<variant>/seed_<seed>/`. The columns are the split-local zero-based `sample_id`, binary `label`, `score_logit` and, where recorded, `score_probability`. The index refers to the corresponding prepared split. The test split has 4,977 rows and the validation split has 2,388 rows. Match validation rows only within a seed.
+`boro-ade-scores.tar.gz` contains 115 test and 105 validation CSV files in `review_scores/ade/<method>/seed_<seed>/` and `review_scores/ade/ablation/<variant>/seed_<seed>/`. The columns are the split-local zero-based `sample_id`, binary `label`, `score_logit` and `score_probability` (where present). The index refers to the corresponding prepared split. The test split has 4,977 rows and the validation split has 2,388 rows. Match validation rows only within a seed.
 
 | Experiment | Test files | Validation files |
 | --- | ---: | ---: |
-| Main comparison, ten methods | 100 | 95 |
+| Main comparison, ten methods | 100 | 90 |
 | Fig. 8a, three variants | 15 | 15 |
 
 For the main comparison, match each method and seed to its threshold in [threshold_transfer.csv](../data/source/ade/threshold_transfer.csv).
 
-For the fixed-threshold check, use the recorded validation threshold on **logits**. Count test rows with `score_logit >= val_threshold_p95` and sum their labels for true positives. Where validation found no feasible threshold, accept no test observations. For the separate test-set frontier in `data/source/ade/main_per_seed.csv`, calculate maximum recall over test thresholds meeting the precision constraint. Keep these two analyses separate.
+For the fixed-threshold check, apply the recorded validation threshold on **logits**: count test rows with `score_logit >= val_threshold_p95` and sum their labels for true positives (accepting no test observations when no feasible validation threshold exists). For the test-set frontier in `data/source/ade/main_per_seed.csv`, calculate the maximum recall over test thresholds meeting the precision constraint.
 
 ## Controlled experiments
 

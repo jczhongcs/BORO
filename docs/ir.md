@@ -43,7 +43,7 @@ done
 
 ## Source training and zero-shot evaluation
 
-Prepare the extra BEIR collections before going offline. MS MARCO requires substantial disk and host memory. Evaluation also reads the source collection because this entry point reconstructs the training subset.
+Prepare the transfer BEIR collections before running offline. MS MARCO requires substantial disk space and host memory, and transfer evaluation reads both the source and target collections.
 
 ```bash
 python scripts/download_data.py --resource beir --datasets msmarco arguana dbpedia-entity scidocs
@@ -61,7 +61,7 @@ for TARGET in arguana dbpedia-entity scidocs; do
 done
 ```
 
-Use the same source checkpoint for all three targets at a given seed. Target evaluation uses the resolved source parameters and zero update steps. For the remaining seeds repeat from source training with `SEED=43` through `46`. The saved files under `experiments/ir/source/boro/` are historical source configurations. The loader maps the Hub ID to the local E5 directory and sets the evaluation metric at runtime. An optional preflight for one historical configuration is
+Use the same source checkpoint for all three targets at a given seed. Target evaluation uses the resolved source parameters and zero update steps. For the remaining seeds repeat from source training with `SEED=43` through `46`. Reference source configurations are stored under `experiments/ir/source/boro/`. At runtime, the loader resolves the encoder to the local E5 directory and sets the default evaluation metric. To run a preflight input check on a reference configuration:
 
 ```bash
 python -m boro.ir.train --check-inputs --config experiments/ir/source/boro/seed_42.yaml \

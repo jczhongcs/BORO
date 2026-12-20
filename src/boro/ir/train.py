@@ -18,8 +18,7 @@ def load_config(path: str, overrides=()) -> Dict[str, Any]:
         config = yaml.safe_load(f)
     config['_config_dir'] = str(Path(path).resolve().parent)
     config = apply_overrides(config, overrides)
-    # Source-seed snapshots record the original Hub ID and omit registry metadata.
-    # Resolve those at runtime without rewriting the experiment records.
+    # Resolve saved source-configuration defaults at runtime.
     config.setdefault('registry', {}).setdefault('primary_metric', 'NDCG@10')
     model = config['model']
     if model['hf_name'] == 'intfloat/e5-small-v2':
