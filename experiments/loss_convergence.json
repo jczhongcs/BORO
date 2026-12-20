@@ -1,0 +1,133 @@
+{
+  "data": {
+    "path": "data/source/training_loss_epochs.csv",
+    "sha256": "4aaf842941671b24120901981f24b5f97cfc35b0eafff7e8e1f18e867bb868ca",
+    "rows": 347
+  },
+  "series": {
+    "ADE": {
+      "seeds": [
+        20260417,
+        20260418,
+        20260419,
+        20260420,
+        20260421
+      ],
+      "epochs_per_seed": [
+        28,
+        18,
+        27,
+        22,
+        27
+      ],
+      "updates_per_epoch": 53,
+      "epoch_aggregation": "native_sample_weighted_batch_mean"
+    },
+    "Controlled": {
+      "seeds": [
+        2026108101,
+        2026108102,
+        2026108103,
+        2026108104,
+        2026108105
+      ],
+      "epochs_per_seed": [
+        45,
+        45,
+        45,
+        45,
+        45
+      ],
+      "updates_per_epoch": 40,
+      "epoch_aggregation": "native_equal_mean_40_updates"
+    }
+  },
+  "figure": {
+    "stem": "fig01_ade_controlled_loss_convergence",
+    "dimensions_mm": [
+      150,
+      60
+    ],
+    "dpi": 450,
+    "font_family": "Times New Roman",
+    "font_size_pt": 7,
+    "label_size_pt": 8,
+    "tick_size_pt": 6.5,
+    "title_size_pt": 8,
+    "line_width_pt": 0.6,
+    "marker_size_pt": 1.8,
+    "marker_edge_width_pt": 0.45,
+    "spine_width_pt": 0.5,
+    "tick_width_pt": 0.45,
+    "ink": "#2C3037",
+    "colors": {
+      "ADE": "#BE3857",
+      "Controlled": "#B84F70"
+    },
+    "layout": {
+      "left": 0.1,
+      "right": 0.985,
+      "bottom": 0.19,
+      "top": 0.85,
+      "wspace": 0.28
+    },
+    "panels": [
+      {
+        "domain": "ADE",
+        "title": "(a) ADE",
+        "x_limits": [
+          0.5,
+          29
+        ],
+        "y_limits": [
+          0.65,
+          0.97
+        ],
+        "x_ticks": [
+          1,
+          5,
+          10,
+          15,
+          20,
+          25,
+          28
+        ],
+        "y_ticks": [
+          0.65,
+          0.75,
+          0.85,
+          0.95
+        ]
+      },
+      {
+        "domain": "Controlled",
+        "title": "(b) Controlled",
+        "x_limits": [
+          0,
+          46
+        ],
+        "y_limits": [
+          0.6,
+          1.45
+        ],
+        "x_ticks": [
+          1,
+          10,
+          20,
+          30,
+          40,
+          45
+        ],
+        "y_ticks": [
+          0.6,
+          0.8,
+          1.0,
+          1.2,
+          1.4
+        ]
+      }
+    ],
+    "x_label": "Epoch",
+    "y_label": "Average training loss"
+  }
+}

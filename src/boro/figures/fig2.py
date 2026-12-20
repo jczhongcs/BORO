@@ -37,6 +37,22 @@ def mean_ci(values):
     half = t.ppf(0.975, 19) * values.std(ddof=1) / np.sqrt(20)
     return (float(mean), float(mean - half), float(mean + half))
 
+def paired_holm_p(wide):
+    """Enumerate all 2^20 within-dataset sign flips for the three Fig. 2e contrasts."""
+    raw = []
+    for method in METHODS[1:]:
+        differences = (wide['BORO'] - wide[method]).to_numpy()
+        sums = np.zeros(1)
+        for delta in differences:
+            sums = np.concatenate([sums + delta, sums - delta])
+        # Count tied absolute statistics despite floating-point summation order.
+        tolerance = np.finfo(float).eps * len(differences) * np.abs(differences).sum()
+        raw.append(np.mean(np.abs(sums) >= abs(differences.sum()) - tolerance))
+    raw = np.asarray(raw)
+    order = np.argsort(raw)
+    corrected = np.maximum.accumulate(raw[order] * np.arange(len(raw), 0, -1))
+    return np.minimum(1, corrected[np.argsort(order)])
+
 def axes_mm(fig, x, y, width, height):
     return fig.add_axes([x / WIDTH, y / HEIGHT, width / WIDTH, height / HEIGHT])
 
@@ -137,13 +153,17 @@ def draw_boundary_panel(fig, data):
     return (audit, plotted)
 
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     mpl.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'], 'font.size': 6.7, 'axes.labelsize': 6.7, 'xtick.labelsize': 6.2, 'ytick.labelsize': 6.2, 'axes.linewidth': 0.65, 'xtick.major.width': 0.6, 'ytick.major.width': 0.6, 'xtick.major.size': 2.5, 'ytick.major.size': 2.5, 'text.color': INK, 'axes.labelcolor': INK, 'xtick.color': INK, 'ytick.color': INK, 'legend.frameon': False, 'svg.fonttype': 'none', 'pdf.fonttype': 42, 'figure.facecolor': 'white', 'axes.facecolor': 'white'})
     files = {name: SOURCE / name for name in ['reference_scores.csv', 'reference_boundary.csv', 'gain_localization_summary.csv', 'gain_localization_per_dataset.csv', 'score_gradient_summary.csv', 'score_gradient_per_dataset.csv', 'ordering_summary.csv', 'ordering_per_dataset.csv', 'test_recall_per_dataset.csv', 'test_effect_source.csv', 'regional_gradient_per_dataset.csv', 'regional_gradient_mean_ci.csv', 'regional_gradient_plotted_values.csv']}
     initial_hashes = {name: digest(path) for name, path in files.items()}
     data = {name: pd.read_csv(path) for name, path in files.items()}
     recall = data['test_recall_per_dataset.csv']
-    assert set(recall.method) == set(METHODS)
     assert recall.required_precision_percent.eq(95).all()
+    assert set(recall.cohort) == {'original', 'boundary_ablation'}
+    boundary_recall = recall.loc[recall.cohort.eq('boundary_ablation')]
+    recall = recall.loc[recall.cohort.eq('original')]
+    assert set(recall.method) == set(METHODS)
     wide = recall.pivot(index='seed', columns='method', values='maximum_recall_percent')
     assert wide.shape == (20, 4) and wide.notna().all().all()
     summary = {m: mean_ci(wide[m]) for m in METHODS}
@@ -154,6 +174,13 @@ def main():
     for m in METHODS[1:]:
         row = effect_source[(effect_source.comparison == 'BORO - ' + m) & effect_source.endpoint.eq('test_r_at_p95')].iloc[0]
         assert np.allclose(paired[m], row[['mean_difference', 'ci95_low', 'ci95_high']].to_numpy(float))
+    boundary_methods = ('BORO (Q50)', 'BCE', 'BORO')
+    boundary_wide = boundary_recall.pivot(index='seed', columns='method', values='maximum_recall_percent')
+    assert set(boundary_recall.method) == set(boundary_methods)
+    assert len(boundary_recall) == 60 and boundary_wide.shape == (20, 3)
+    assert boundary_wide.notna().all().all()
+    assert not set(boundary_wide.index).intersection(wide.index)
+    boundary_means = {m: float(boundary_wide[m].mean()) for m in boundary_methods}
     fig = plt.figure(figsize=(WIDTH / 25.4, HEIGHT / 25.4), dpi=300)
     handles = [Line2D([0], [0], color=COLORS[m], lw=1.5, linestyle=STYLES[m], marker=MARKERS[m], markersize=3.4, label=m) for m in CURVE_METHODS]
     fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(0.71, 0.991), ncol=3, fontsize=6.7, handlelength=2.6, columnspacing=2.5)
@@ -175,10 +202,11 @@ def main():
         b.scatter(10, endpoints[m], s=15, marker=MARKERS[m], color=COLORS[m], edgecolors='white', linewidths=0.4, zorder=5)
     b.set(xlim=(0, 20), ylim=(0, 106), xticks=[0, 5, 10, 20], yticks=[0, 50, 100], xlabel='Candidates nearest to the boundary (%)', ylabel='Validation recall-gain share (%)')
     gradient10, region_audit = draw_regional_panel(fig, ROOT, axes_mm, quiet, title, COLORS, STYLES, MARKERS, BAND)
+    c = fig.axes[-1]
     ratio = gradient10['BORO'] / gradient10['Focal']
-    d = axes_mm(fig, 15, 10, 68, 37)
+    d = axes_mm(fig, 124, 63, 50, 42)
     quiet(d)
-    title(fig, 15, 51, 'd', 'Near-boundary ordering')
+    title(fig, 124, 109, 'd', 'Near-boundary ordering')
     order = data['ordering_summary.csv']
     d.axhline(0, color='#C2C6CC', lw=0.65, ls=(0, (2, 2)))
     for m in CURVE_METHODS[::-1]:
@@ -191,10 +219,10 @@ def main():
         yy = {'BORO': 18.5, 'BCE': 15.5, 'Focal': 12.8}[m]
         d.annotate(f'{endpoint:.1f}', xy=(25, endpoint), xytext=(26.6, yy), fontsize=6.2, va='center', arrowprops={'arrowstyle': '-', 'lw': 0.5, 'color': COLORS[m]})
     d.set(xlim=(0, 30), ylim=(-0.6, 22), xticks=[0, 5, 10, 25], yticks=[0, 10, 20], xlabel='Training epoch', ylabel='Pairwise ordering gain (pp)')
-    e = axes_mm(fig, 99, 10, 64, 35)
+    e = axes_mm(fig, 15, 10, 84, 35)
     quiet(e)
-    title(fig, 99, 51, 'e', 'Held-out recall at precision ≥95%')
-    bar_methods = ('BORO', 'BCE', 'Focal', 'TFCO')
+    title(fig, 15, 51, 'e', 'Held-out recall at precision ≥95%')
+    bar_methods = METHODS
     for yi, m in enumerate(bar_methods):
         center, low, high = summary[m]
         fill = mpl.colors.to_rgba(COLORS[m], 0.9 if m == 'BORO' else 0.35)
@@ -211,11 +239,33 @@ def main():
     relative_gain = 100 * (summary['BORO'][0] / summary['BCE'][0] - 1)
     significance = json.loads((SOURCE / 'statistics.json').read_text())
     assert np.allclose(significance['means'], [summary[m][0] for m in bar_methods])
-    assert all((p < 0.001 for p in significance['holm_adjusted_p']))
-    for yi, x in zip((1, 2, 3), (1.02, 1.08, 1.14)):
+    adjusted_p = paired_holm_p(wide)
+    np.testing.assert_array_equal(adjusted_p, significance['holm_adjusted_p'])
+    for yi, (p, x) in enumerate(zip(adjusted_p, (1.02, 1.08, 1.14)), start=1):
+        if p >= 0.001:
+            continue
         trans = e.get_yaxis_transform()
         e.plot([x - 0.012, x, x, x - 0.012], [0, 0, yi, yi], transform=trans, color=MUTED, lw=0.65, clip_on=False)
         e.text(x + 0.01, yi / 2, '***', transform=trans, ha='left', va='center', fontsize=7, color=INK, clip_on=False)
+    f = axes_mm(fig, 124, 10, 50, 35)
+    quiet(f)
+    title(fig, 124, 51, 'f', 'Boundary placement at precision ≥95%')
+    f.set(xlim=(-0.6, 2.6), ylim=(0, 10), xticks=range(3), xticklabels=boundary_methods, yticks=[0, 5, 10], ylabel='Test recall (%)')
+    bar_width = e.patches[0].get_window_extent().height * (f.get_xlim()[1] - f.get_xlim()[0]) / f.bbox.width
+    for xi, m in enumerate(boundary_methods):
+        center = boundary_means[m]
+        color = COLORS['BCE' if m == 'BCE' else 'BORO']
+        fill = mpl.colors.to_rgba(color, 0.9 if m == 'BORO' else 0.35)
+        f.bar(xi, center, width=bar_width, color=fill, edgecolor=color, linewidth=0.85, zorder=3)
+        f.text(xi, center + 0.35, f'{center:.2f}', ha='center', va='bottom', fontsize=6.7, weight='bold' if m == 'BORO' else 'normal', color=INK)
+    f.tick_params(axis='x', length=0, pad=5)
+    f.get_xticklabels()[-1].set_weight('bold')
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    c_box = c.get_position()
+    star_center = e.texts[-1].get_window_extent(renderer).get_points().mean(axis=0)
+    c_right = fig.transFigure.inverted().transform(star_center)[0]
+    c.set_position([c_box.x0, c_box.y0, c_right - c_box.x0, c_box.height])
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     text_outside = []

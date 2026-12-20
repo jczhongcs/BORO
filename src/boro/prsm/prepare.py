@@ -66,7 +66,7 @@ def inputfile_np(name):
             label.append(1)
             target = target + 1
     print('filename:', name, 'target:', target, '   decoy:', decoy)
-    return (np.array(logits), np.array(label))
+    return np.array(logits), np.array(label), np.array([float(v.firstChild.data) for v in e_value])
 
 def build_inputs(raw: np.ndarray, models: dict) -> np.ndarray:
     lr = models['lr'].predict(raw).reshape(-1, 1)
@@ -96,14 +96,31 @@ def main():
     inputs = []
     labels = []
     file_ids = []
+    evalues = []
+    folds = []
+    # Historical training-cache annotations in train_files.csv order.
+    # BORO trains on all twelve files and does not use these fold IDs for selection.
+    fold_by_file = (0, 0, 1, 2, 0, 1, 2, 1, 2, 0, 1, 2)
     for row in csv.DictReader((ROOT / 'data/processed/prsm/train_files.csv').open()):
         number = int(row['file_order'])
-        raw, y = inputfile_np(str(ROOT / f'data/raw/prsm/train/file_{number:02d}.xml'))
+        if number != len(file_ids) + 1:
+            raise ValueError("Training manifest file order changed")
+        raw, y, ev = inputfile_np(str(ROOT / f'data/raw/prsm/train/file_{number:02d}.xml'))
         raw_rows.append(raw)
         inputs.append(build_inputs(raw, fitted))
         labels.append(y)
         file_ids.append(np.full(len(y), number))
-    np.savez_compressed(args.output_dir / 'train.npz', raw=np.concatenate(raw_rows), inputs=np.concatenate(inputs), labels=np.concatenate(labels), file_ids=np.concatenate(file_ids))
+        if len(y) != int(row["candidates"]) or len(y) != len(ev):
+            raise ValueError(f"Unexpected training candidate count for file {number}")
+        folds.append(np.full(len(y), fold_by_file[number - 1], dtype=np.int64))
+        evalues.append(ev)
+    if len(file_ids) != len(fold_by_file):
+        raise ValueError("Expected all twelve training files")
+    np.savez_compressed(
+        args.output_dir / "train.npz",
+        inputs=np.concatenate(inputs), raw=np.concatenate(raw_rows), labels=np.concatenate(labels),
+        evalues=np.concatenate(evalues), file_ids=np.concatenate(file_ids), folds=np.concatenate(folds),
+    )
     (args.output_dir / 'test').mkdir()
     for row in csv.DictReader((ROOT / 'data/processed/prsm/test_files.csv').open()):
         path = ROOT / 'data/raw/prsm/test' / (row['file_id'] + '.xml')

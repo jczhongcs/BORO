@@ -1,4 +1,3 @@
-from . import ade_style as style
 from pathlib import Path
 import os, json, importlib.util
 import numpy as np
@@ -10,8 +9,10 @@ from matplotlib.colors import to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 from matplotlib.text import Text
+from . import ade_style as style
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(os.environ.get('BORO_FIGURE_OUTPUT', str(ROOT / 'results/figures')))
+OUT.mkdir(parents=True, exist_ok=True)
 SD = ROOT / 'data/source/ade'
 style.setup()
 order = style.ORDER
@@ -31,7 +32,7 @@ def text(x, top, s, **kw):
 
 def axis(x, top, w, h):
     return fig.add_axes([x / W, 1 - (top + h) / H, w / W, h / H])
-text(3, 4, 'a', fontsize=8, weight='bold')
+text(3, 4, 'b', fontsize=8, weight='bold')
 text(26, 4, 'High-precision recall', fontsize=7, weight='bold')
 aa = axis(26, 10, 105, 35)
 aa.set_xlim(95, 99.2)
@@ -66,11 +67,11 @@ for label in legend.get_texts():
     if label.get_text() == 'BORO':
         label.set_color(style.RED)
         label.set_weight('bold')
-text(3, 59.05, 'b', fontsize=8, weight='bold')
+text(3, 59.05, 'c', fontsize=8, weight='bold')
 ap = axis(26.1, 63.1, 130.5, 26.1)
 ar = axis(26.1, 96.4, 130.5, 26.1)
 ap.set_title('Realized precision', loc='left', fontsize=7, pad=8)
-ar.set_title('Recall conditional on precision ≥95%', loc='left', fontsize=7, pad=8)
+ar.set_title('Test recall at frozen thresholds', loc='left', fontsize=7, pad=8)
 ap.axhspan(0.95, 1.02, color='#F3F5F7', zorder=0)
 ap.axhline(0.95, color='#7F8993', lw=0.65, ls=(0, (3, 2)), zorder=1)
 boro = d.loc[d.method.eq('BORO') & d[Q], R].mean()
@@ -122,7 +123,7 @@ assert d[P].dropna().between(*ap.get_ylim()).all() and d[R].between(*ar.get_ylim
 assert point_counts['precision'] + point_counts['undefined'] == point_counts['recall'] == 100
 handles = [Line2D([], [], ls='none', marker='D', color='#667889', ms=3, label='Qualified seed'), Line2D([], [], ls='none', marker='D', mfc='#D3D7DC', mec='#969FA8', ms=3, label='Constraint-violating seed'), Line2D([], [], ls='none', marker='x', color='#89929B', ms=3, label='No valid selection'), Line2D([], [], ls='none', marker='D', mfc='#D3DCE3', mec='#667889', ms=4.5, label='Mean of qualified seeds')]
 fig.legend(handles=handles, ncol=4, loc='lower center', bbox_to_anchor=(0.505, (45 + 2.7) / H), fontsize=5.5, frameon=False, columnspacing=1.5, handletextpad=0.5, title='Recall panel', title_fontsize=5.5)
-text(3, 149, 'c', fontsize=8, weight='bold')
+text(3, 149, 'd', fontsize=8, weight='bold')
 text(26, 149, 'Average precision', fontsize=7, weight='bold')
 ac = axis(26, 153, 130, 24)
 ac.set_xlim(-0.6, 9.6)

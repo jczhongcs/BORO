@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+os.environ.setdefault('MPLBACKEND', 'Agg')
 import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import numpy as np
@@ -78,10 +79,11 @@ def build_portrait(mean: np.ndarray, file_ids: list[str], file_groups: list[str]
 def main():
     root = Path(__file__).resolve().parents[3]
     out = Path(os.environ.get('BORO_FIGURE_OUTPUT', str(root / 'results/figures')))
+    out.mkdir(parents=True, exist_ok=True)
     data, mean, sd, files, groups = source.load_matrix()
     fig = build_portrait(mean, files, groups)
     for ext in ['pdf', 'svg', 'png', 'tiff']:
-        fig.savefig(out / f'ed2.{ext}', dpi=300, bbox_inches='tight')
+        fig.savefig(out / f'supp_fig1.{ext}', dpi=300, bbox_inches='tight')
     plt.close(fig)
 if __name__ == '__main__':
     main()

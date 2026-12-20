@@ -278,6 +278,11 @@ class BM25NegativeSampler:
 
     def _load_or_build(self, config: Mapping[str, Any]) -> Dict[str, List[str]]:
         cache_file = self._cache_file(config)
+        if self.cfg.get('require_frozen', False):
+            # The CLI validated the file digest before loading the corpus.
+            if self.cfg.get('refresh') or not Path(cache_file).is_file():
+                raise FileNotFoundError(f'Frozen BM25 pool required: {cache_file}')
+            return json.loads(Path(cache_file).read_text(encoding='utf-8'))
         if os.path.exists(cache_file) and (not self.cfg.get('refresh', False)):
             return json.loads(Path(cache_file).read_text(encoding='utf-8'))
         try:
@@ -369,28 +374,16 @@ class BiEncoder(torch.nn.Module):
     def __init__(self, config: Mapping[str, Any]):
         super().__init__()
         from transformers import AutoModel, AutoTokenizer
-        model_kwargs = {'cache_dir': config['datasets'].get('cache_dir')}
+        model_kwargs = {'cache_dir': config['datasets'].get('cache_dir'), 'local_files_only': True}
         if config['model'].get('attn_implementation', 'eager') == 'eager':
             model_kwargs['attn_implementation'] = 'eager'
         init_from = config['model'].get('init_from')
         hf_name = config['model']['hf_name']
-        fallback = config['model'].get('fallback_hf_name')
-        if init_from:
-            self.tokenizer = AutoTokenizer.from_pretrained(init_from, cache_dir=config['datasets'].get('cache_dir'))
-            self.encoder = AutoModel.from_pretrained(init_from, **model_kwargs)
-            self.loaded_name = f'{hf_name} init_from={init_from}'
-            self.normalize = bool(config['model'].get('normalize_embeddings', True))
-            return
-        try:
-            self.tokenizer = AutoTokenizer.from_pretrained(hf_name, cache_dir=config['datasets'].get('cache_dir'))
-            self.encoder = AutoModel.from_pretrained(hf_name, **model_kwargs)
-            self.loaded_name = hf_name
-        except Exception:
-            if not fallback:
-                raise
-            self.tokenizer = AutoTokenizer.from_pretrained(fallback, cache_dir=config['datasets'].get('cache_dir'))
-            self.encoder = AutoModel.from_pretrained(fallback, **model_kwargs)
-            self.loaded_name = fallback
+        source = init_from or hf_name
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            source, cache_dir=config['datasets'].get('cache_dir'), local_files_only=True)
+        self.encoder = AutoModel.from_pretrained(source, **model_kwargs)
+        self.loaded_name = f'{hf_name} init_from={init_from}' if init_from else hf_name
         self.normalize = bool(config['model'].get('normalize_embeddings', True))
 
     def encode_texts(self, texts: Sequence[str], max_length: int, device: torch.device) -> torch.Tensor:

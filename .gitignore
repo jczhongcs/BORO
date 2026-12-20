@@ -41,3 +41,13 @@ htmlcov/
 venv/
 *.swp
 *.swo
+
+# Review runs and separately distributed reference scores
+/codeocean-trial/
+/新消融/
+/review_scores/
+/review_runs/
+
+/ir-run.*/
+/reproductions/
+/*.tar.gz

@@ -40,16 +40,6 @@ SCRIPTS_ROOT = PROJECT_ROOT / "scripts"
 sys.path.insert(0, str(SRC_ROOT))
 sys.path.insert(0, str(SCRIPTS_ROOT))
 
-from boro.ade.train import (  # noqa: E402
-    DEFAULT_SEEDS as ADE_SEEDS,
-    build_clean_protocol,
-    save_protocol_splits,
-)
-from boro.controlled.data import (  # noqa: E402
-    MixtureConfig,
-    generate_dataset,
-    save_dataset,
-)
 from download_data import BEIR_DATASETS, download_beir  # noqa: E402
 
 CONTROLLED_SEEDS = (
@@ -92,11 +82,13 @@ def _parse_seed_list(values: Iterable[str], default: tuple[int, ...]) -> list[in
 def prepare_ade(
     seeds: Iterable[int], raw_root: Path, output_root: Path, dry_run: bool
 ) -> None:
+    from boro.ade.train import build_clean_protocol, save_protocol_splits
+
     raw_root = raw_root.expanduser()
     output_root = output_root.expanduser()
     required = (raw_root / "train.jsonl", raw_root / "test.jsonl")
     missing = [str(path) for path in required if not path.is_file()]
-    if missing:
+    if missing and not dry_run:
         raise FileNotFoundError(f"ADE raw files are missing: {', '.join(missing)}")
     for seed in seeds:
         target = output_root / f"seed_{seed}"
@@ -104,6 +96,8 @@ def prepare_ade(
         if all(path.is_file() for path in expected):
             print(f"[skip] ADE seed {seed}: {target}")
             continue
+        if any(path.exists() for path in expected):
+            raise FileExistsError(f"Incomplete ADE split at {target}. Use a fresh --ade-output-root.")
         if dry_run:
             print(f"[dry-run] prepare ADE seed {seed}: {target}")
             continue
@@ -115,6 +109,8 @@ def prepare_ade(
 def prepare_controlled(
     seeds: Iterable[int], config_path: Path, output_root: Path, dry_run: bool
 ) -> None:
+    from boro.controlled.data import MixtureConfig, generate_dataset, initialization_seed_for, save_dataset
+
     config_path = config_path.expanduser()
     raw_config = json.loads(config_path.read_text(encoding="utf-8"))
     data_config = MixtureConfig(**raw_config["data"]["config"])
@@ -123,7 +119,14 @@ def prepare_controlled(
     for seed in seeds:
         target = output_root.expanduser() / f"seed_{seed}.npz"
         metadata_path = target.with_suffix(".json")
-        if target.is_file() and metadata_path.is_file():
+        expected = {"world_seed": world_seed, "data_seed": int(seed),
+                    "initialization_seed": initialization_seed_for(seed)}
+        if target.exists() or metadata_path.exists():
+            if not (target.is_file() and metadata_path.is_file()):
+                raise FileExistsError(f"Incomplete controlled inputs for {seed}. Choose an empty output root.")
+            stored = json.loads(metadata_path.read_text(encoding="utf-8"))
+            if stored.get("metadata") != expected or stored.get("config") != raw_config["data"]["config"]:
+                raise ValueError(f"Stale seed/configuration for {seed}. Choose an empty output root.")
             print(f"[skip] controlled seed {seed}: {target}")
             continue
         if dry_run:
@@ -133,7 +136,7 @@ def prepare_controlled(
             int(seed),
             data_config,
             world_seed=world_seed,
-            initialization_seed=int(seed) + 700001,
+            initialization_seed=expected["initialization_seed"],
         )
         save_dataset(target, payload)
         print(f"[ready] controlled seed {seed}: {target}")
@@ -167,7 +170,15 @@ def prepare_prsm(
         raise FileNotFoundError("Missing data/processed/prsm/test_files.csv")
     train_target = output_root / "train.npz"
     test_target = output_root / "test"
-    if train_target.is_file() and test_target.is_dir() and any(test_target.glob("*.npz")):
+    with (PROJECT_ROOT / "data/processed/prsm/test_files.csv").open(encoding="utf-8") as handle:
+        expected = {row["file_id"] + ".npz" for row in csv.DictReader(handle)}
+    if len(expected) != 35:
+        raise ValueError("Expected 35 distinct PrSM evaluation files")
+    if train_target.exists() or test_target.exists():
+        if not train_target.is_file() or not train_target.stat().st_size or not all(
+            (test_target / name).is_file() and (test_target / name).stat().st_size for name in expected
+        ):
+            raise FileExistsError("Incomplete PrSM cache. Use a fresh --prsm-output-root to avoid mixing runs.")
         print(f"[skip] PrSM feature cache already exists: {output_root}")
         return
     if dry_run:
@@ -175,19 +186,22 @@ def prepare_prsm(
         return
 
     with tempfile.TemporaryDirectory(prefix="boro-prsm-") as temporary_dir:
+        staging = Path(temporary_dir) / "features"
         command = [
             sys.executable,
             "-m",
             "boro.prsm.prepare",
             "--output-dir",
-            temporary_dir,
+            str(staging),
             "--models",
-            str(models_root),
+            str(models_root.resolve()),
         ]
         environment = os.environ.copy()
         environment["PYTHONPATH"] = str(SRC_ROOT)
         subprocess.run(command, cwd=PROJECT_ROOT, env=environment, check=True)
-        copied, skipped = _copy_missing_tree(Path(temporary_dir), output_root)
+        if not (staging / "train.npz").is_file() or {p.name for p in (staging / "test").glob("*.npz")} != expected:
+            raise RuntimeError("PrSM preparation returned incomplete features")
+        copied, skipped = _copy_missing_tree(staging, output_root)
     print(f"[ready] PrSM cache: copied={copied} skipped_existing={skipped} root={output_root}")
 
 
@@ -231,6 +245,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     if args.task in {"all", "ade"}:
+        from boro.ade.train import DEFAULT_SEEDS as ADE_SEEDS
         prepare_ade(
             _parse_seed_list(args.seeds or [], ADE_SEEDS),
             args.ade_raw_root,

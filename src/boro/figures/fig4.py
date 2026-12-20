@@ -1,4 +1,3 @@
-from . import prsm_style as old
 from pathlib import Path
 import os, importlib.util, json
 import matplotlib
@@ -9,14 +8,17 @@ from matplotlib.ticker import MaxNLocator
 from matplotlib.text import Text
 import numpy as np
 import pandas as pd
+from . import prsm_style as old
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(os.environ.get('BORO_FIGURE_OUTPUT', str(ROOT / 'results/figures')))
+OUT.mkdir(parents=True, exist_ok=True)
 main = pd.read_csv(ROOT / 'data/source/prsm/main_per_seed.csv')
 fdr = pd.read_csv(ROOT / 'data/source/prsm/fdr_per_seed.csv')
 methods = old.METHODS[:-1] + ['STACO', 'BORO']
 colors = {**old.COLORS, 'STACO': '#71879C'}
 for frame, keys in [(main, ['panel', 'group', 'method']), (fdr, ['fdr_threshold', 'method'])]:
     assert frame.groupby(keys).size().eq(5).all()
+    assert not frame.duplicated([*keys, 'seed']).any()
     assert set(frame.method) == set(methods)
     assert set(frame.seed) == set(old.SEEDS)
 old.apply_style()
@@ -35,7 +37,7 @@ def horizontal(x, y, w, h, group, panel, labels=False):
     ax.axhspan(-0.5, 0.5, color=old.BORO_BAND, zorder=0)
     allvals = []
     for i, m in enumerate(methods):
-        vals = sub[sub.method.eq(m)].sort_values('seed').additional_target_prsms_per_dataset.to_numpy()
+        vals = sub[sub.method.eq(m)].sort_values('seed').additional_target_prsms_per_file.to_numpy()
         assert len(vals) == 5
         allvals.extend(vals)
         pos = 6 - i
@@ -58,29 +60,33 @@ def horizontal(x, y, w, h, group, panel, labels=False):
         ax.spines[s].set_color('#929AA1')
         ax.spines[s].set_linewidth(0.5)
     return (ax, sub)
-effects = {}
-for j, group in enumerate(['Overall', 'Seen-species internal', 'Unseen-species transfer']):
-    x = 23 + j * 53
-    ax, sub = horizontal(x, 10, 48, 29, group, 'a', j == 0)
-    text(x + 24, 4, 'Seen-species held-out' if group == 'Seen-species internal' else group, ha='center', va='center', fontsize=6.5)
-    n = int(sub.dataset_count.iloc[0])
-    means = sub.groupby('method').additional_target_prsms_per_dataset.mean()
-    best = means.drop('BORO').idxmax()
-    delta = means.BORO - means[best]
-    effects[group] = {'baseline': best, 'delta': delta, 'relative_percent': 100 * delta / means[best]}
-    boro_right = sub.loc[sub.method.eq('BORO'), 'additional_target_prsms_per_dataset'].max()
-    ax.annotate(f'{delta:+.2f} ({100 * delta / means[best]:+.1f}%)', xy=(boro_right, 0.3), xytext=(0, 2), textcoords='offset points', ha='right', va='bottom', fontsize=7, fontweight='bold', color=colors['BORO'])
+
+# The archived CSV uses b for species (NC panel a) and a for pooled groups (NC panel b).
 for j, g in enumerate(old.SPECIES_ORDER):
     row = j // 4
     col = j % 4
     x = 23 + col * 40
-    y = 56 + row * 42
+    y = 10 + row * 41
     ax, sub = horizontal(x, y, 33, 28, g, 'b', col == 0)
     common, latin, status = old.SPECIES_DISPLAY[g]
     text(x + 16.5, y - 6, f'{common} ({status})', ha='center', fontsize=6)
-legend = axes(145, 94, 33, 29)
+legend = axes(145, 50, 33, 29)
 legend.axis('off')
 legend.legend(handles=[Patch(facecolor=colors[m], edgecolor=colors[m], label=m) for m in methods], loc='upper left', fontsize=5.5, handlelength=1, labelspacing=0.3, borderaxespad=0)
+
+effects = {}
+for j, group in enumerate(['Overall', 'Seen-species internal', 'Unseen-species transfer']):
+    x = 23 + j * 53
+    ax, sub = horizontal(x, 93, 48, 29, group, 'a', j == 0)
+    n = int(sub.file_count.iloc[0])
+    label = 'Seen-species held-out' if group == 'Seen-species internal' else group
+    text(x + 24, 87, f'{label} (n = {n})', ha='center', va='center', fontsize=6.5)
+    means = sub.groupby('method').additional_target_prsms_per_file.mean()
+    best = means.drop('BORO').idxmax()
+    delta = means.BORO - means[best]
+    effects[group] = {'baseline': best, 'delta': delta, 'relative_percent': 100 * delta / means[best]}
+    boro_right = sub.loc[sub.method.eq('BORO'), 'additional_target_prsms_per_file'].max()
+    ax.annotate(f'{delta:+.2f} ({100 * delta / means[best]:+.1f}%)', xy=(boro_right, 0.3), xytext=(7, 2), textcoords='offset points', ha='right', va='bottom', fontsize=6.2, fontweight='bold', color=colors['BORO'])
 text(100, 132, 'Additional target PrSMs per dataset at 1% FDR', ha='center', fontsize=6.5)
 ax = axes(23, 139, 153, 23)
 centers = np.arange(3) * 3
@@ -90,7 +96,7 @@ boro_y = []
 allv = []
 for j, t in enumerate([0.005, 0.01, 0.02]):
     for i, m in enumerate(methods):
-        vals = fdr[fdr.method.eq(m) & np.isclose(fdr.fdr_threshold, t)].sort_values('seed').additional_target_prsms_per_dataset.to_numpy()
+        vals = fdr[fdr.method.eq(m) & np.isclose(fdr.fdr_threshold, t)].sort_values('seed').additional_target_prsms_per_file.to_numpy()
         assert len(vals) == 5
         p = centers[j] + offsets[i]
         allv.extend(vals)
@@ -110,7 +116,7 @@ ax.set_xlabel('FDR (%)', labelpad=2)
 ax.set_ylabel('Additional target PrSMs\n(per dataset)', fontsize=6, labelpad=3)
 for x in [1.5, 4.5]:
     ax.axvline(x, color='#E3E6E9', lw=0.5, zorder=0)
-for lab, y in [('a', 4), ('b', 50), ('c', 136)]:
+for lab, y in [('a', 4), ('b', 87), ('c', 136)]:
     text(3, y, lab, fontsize=8, fontweight='bold', va='center')
 fig.canvas.draw()
 outside = []
@@ -121,5 +127,6 @@ for item in fig.findobj(Text):
             outside.append(item.get_text())
 assert not outside, outside
 for ext in ['pdf', 'svg', 'png', 'tiff']:
-    fig.savefig(OUT / f'fig4.{ext}', dpi=600 if ext == 'tiff' else 300)
+    kwargs = {'pil_kwargs': {'compression': 'tiff_lzw'}} if ext == 'tiff' else {}
+    fig.savefig(OUT / f'fig4.{ext}', dpi=600 if ext == 'tiff' else 300, **kwargs)
 plt.close(fig)

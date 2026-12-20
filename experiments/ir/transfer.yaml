@@ -25,7 +25,7 @@ selector:
 model:
   name: e5-small
   hf_name: data/pretrained/e5
-  fallback_hf_name: intfloat/e5-small
+  fallback_hf_name: null
   init_from: null
   query_prefix: 'query: '
   passage_prefix: 'passage: '
@@ -44,7 +44,8 @@ negative_sampling:
     sample_from_top_k: 50
     cache_path: data/processed/ir
     refresh: false
-    fallback_to_random: true
+    require_frozen: true
+    fallback_to_random: false
   mixed:
     bm25_ratio: 0.5
     random_ratio: 0.5

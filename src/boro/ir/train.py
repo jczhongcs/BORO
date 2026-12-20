@@ -11,13 +11,22 @@ os.environ.setdefault('TRANSFORMERS_OFFLINE', '1')
 os.environ.setdefault('HF_HUB_OFFLINE', '1')
 import yaml
 from .selector import apply_selector_to_config
-from .core import run_experiment
+from .inputs import ROOT, check_inputs
 
-def load_config(path: str) -> Dict[str, Any]:
+def load_config(path: str, overrides=()) -> Dict[str, Any]:
     with open(path, 'r', encoding='utf-8') as f:
         config = yaml.safe_load(f)
     config['_config_dir'] = str(Path(path).resolve().parent)
-    root = Path(__file__).resolve().parents[3]
+    config = apply_overrides(config, overrides)
+    # Source-seed snapshots record the original Hub ID and omit registry metadata.
+    # Resolve those at runtime without rewriting the experiment records.
+    config.setdefault('registry', {}).setdefault('primary_metric', 'NDCG@10')
+    model = config['model']
+    if model['hf_name'] == 'intfloat/e5-small-v2':
+        model['hf_name'] = 'data/pretrained/e5'
+    model['fallback_hf_name'] = None
+    config['negative_sampling']['bm25'].update(require_frozen=True, fallback_to_random=False)
+    root = ROOT
     for section, keys in (('datasets', ('data_root', 'cache_dir')), ('outputs', ('output_root',))):
         for key in keys:
             if key in config[section] and (not Path(config[section][key]).is_absolute()):
@@ -68,13 +77,19 @@ def selected_runs(config: Dict[str, Any]) -> List[tuple[str, str]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description='BORO retrieval training')
     parser.add_argument('--config', required=True, help='Path to config.yaml')
+    parser.add_argument('--check-inputs', action='store_true',
+                        help='Verify pretrained files or checkpoint and any frozen BM25 pool without training.')
     parser.add_argument('overrides', nargs='*', help='Optional dotted overrides, e.g. experiment.seed=42')
     args = parser.parse_args()
-    config = apply_overrides(load_config(args.config), args.overrides)
-    Path(config['outputs'].get('output_root', 'outputs')).mkdir(parents=True, exist_ok=True)
+    config = load_config(args.config, args.overrides)
     runs = selected_runs(config)
     print(f'Planned runs: {json.dumps(runs, ensure_ascii=False)}')
-    registry_df = None
+    for dataset_name, _ in runs:
+        check_inputs(config, dataset_name)
+    if args.check_inputs:
+        print("Verified IR model inputs and applicable BM25 pools.")
+        return
+    from .core import run_experiment
     for dataset_name, loss_name in runs:
         run_config = copy.deepcopy(config)
         if run_config.get('datasets', {}).get('train_dataset'):

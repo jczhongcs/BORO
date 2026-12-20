@@ -6,7 +6,7 @@ This file summarizes the inputs and run identifiers used by the current source t
 
 | Task | Run identifiers | Inputs |
 |---|---|---|
-| ADE | 20260417–20260421 and 20260919–20260923 | ADE train/test JSONL files and the stored split files |
+| ADE | 20260417–20260421 and 20260919–20260923 | ADE train/test JSONL files and the seed-specific cleaned splits |
 | PrSM | 8256, 1729, 3407, 4969, 7919 | 12 training XML files, 35 test XML files, and feature caches |
 | IR | 42–46 | SciFact, FiQA, NFCorpus, and MS MARCO-to-target transfer settings |
 | Controlled | 7103, 7121, 7151, 7177, 7207, 7237, 7253, 7283, 7307, 7331, 7351, 7387, 7411, 7433, 7457, 7481, 7507, 7529, 7559, 7583 | Generated train, validation, and test arrays |
@@ -17,11 +17,11 @@ The PrSM manifests contain 40,492 training candidates and 90,188 test candidates
 
 The IR source tables cover nine settings and five seeds. The in-domain settings combine SciFact, FiQA, and NFCorpus with random or BM25 negatives. The transfer settings train on MS MARCO and evaluate the target domains.
 
-The controlled datasets use world seed 2026072907. Each dataset JSON records its sampling seed and initialization seed.
+The controlled datasets use world seed 2026072907. Each dataset JSON records its sampling seed and initialization seed (sampling seed plus 1,000,000). The Fig. 2f cohort and Fig. 9 perturbation study have separate generation settings.
 
 ## Configuration records
 
-ADE parameters are in `experiments/ade/config.json`; checkpoints are selected with validation metrics. The default arguments of the training entry point match that configuration.
+ADE parameters are in `experiments/ade/config.json`. Checkpoints are selected with validation metrics. The default arguments of the training entry point match that configuration.
 
 PrSM parameters are in `experiments/prsm/config.json`. The main BORO runs use five seeds and 50 training epochs.
 

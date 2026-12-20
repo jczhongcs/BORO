@@ -1,0 +1,1072 @@
+{
+  "schema_version": 3,
+  "name": "BORO controlled parameter study",
+  "seeds": [
+    2026108101,
+    2026108102,
+    2026108103,
+    2026108104,
+    2026108105
+  ],
+  "data": {
+    "world_seed": 2026072907,
+    "n_train": 10000,
+    "n_validation": 20000,
+    "n_features": 64,
+    "prevalence": 0.2,
+    "positive_overlap_fraction": 0.75,
+    "negative_overlap_fraction": 0.1,
+    "easy_separation": 1.6,
+    "overlap_location": 0.65,
+    "secondary_separation": 0.85,
+    "easy_secondary_conflict": 0.25,
+    "informative_sd": 0.95,
+    "nuisance_sd": 1.0,
+    "array_fingerprints": {
+      "2026108101": {
+        "initial_weight": {
+          "shape": [
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "80fbe93572c0d3bb3a8fa51736b717447e5e32c35f745f38363e02b522efb39e"
+        },
+        "initial_bias": {
+          "shape": [],
+          "dtype": "float32",
+          "sha256": "0a4f0d8b92ee37d1d9e3da78885c6bf241c1db11974a9d8898e859a77ec07e3b"
+        },
+        "train_x": {
+          "shape": [
+            10000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "c0eda4cb204f0253b7098eac9f614d7425a2848301f7bdb048087e58cb4625e9"
+        },
+        "train_y": {
+          "shape": [
+            10000
+          ],
+          "dtype": "float32",
+          "sha256": "b9064cbefe116f04695b53f46a1b8597b23602d8f0ea25fae43fc90dad614296"
+        },
+        "validation_x": {
+          "shape": [
+            20000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "042b438706b467f0bb036cfdd51e818900a1e8498ab90248b8e7bd042ee87d82"
+        },
+        "validation_y": {
+          "shape": [
+            20000
+          ],
+          "dtype": "float32",
+          "sha256": "0c14fb35cf2809dbd05ba69cd0a5beb8dc1248b8a78ae79e66d9c6686828fe4f"
+        }
+      },
+      "2026108102": {
+        "initial_weight": {
+          "shape": [
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "12aef7d063137de347a3d979c9c9a596d71074a3a07c67ddef21270f37bfa661"
+        },
+        "initial_bias": {
+          "shape": [],
+          "dtype": "float32",
+          "sha256": "61432632443ab4d022e75c59e24ab7f307a5d139615477b809a699454edbb7c7"
+        },
+        "train_x": {
+          "shape": [
+            10000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "3791571ba24927c576b4192bb7d25eb475cb52bd803dd686a2e6af9350d1bb6c"
+        },
+        "train_y": {
+          "shape": [
+            10000
+          ],
+          "dtype": "float32",
+          "sha256": "ff1af9ee89458c2de9629094670173773484f8f11667e6564165b49fdff41d9e"
+        },
+        "validation_x": {
+          "shape": [
+            20000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "047a339f32d7f1b4d607764fd18a9c7544e5d85c77d5c9634057cd056003a135"
+        },
+        "validation_y": {
+          "shape": [
+            20000
+          ],
+          "dtype": "float32",
+          "sha256": "14b90261b01f73c9d516754e360980a6920fecf92b1c6fca2e40be55eea43305"
+        }
+      },
+      "2026108103": {
+        "initial_weight": {
+          "shape": [
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "6df5fec64895d27758af3a61098966ba10b27ef8f6d6d20aea83ef2a9853f5cd"
+        },
+        "initial_bias": {
+          "shape": [],
+          "dtype": "float32",
+          "sha256": "1bc8ee3d267d427b72238755c26b40f441969cb16b5899eccadc562967f3e99c"
+        },
+        "train_x": {
+          "shape": [
+            10000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "a699e923478cde7c5e93cfe6d5adf3f23f1747c05a3b1f58a70c3142f2ba1d6a"
+        },
+        "train_y": {
+          "shape": [
+            10000
+          ],
+          "dtype": "float32",
+          "sha256": "4e1a7b712d35a138fee50ea145d3352b90e8c39ea0b60c5b1e34eaa3ec499142"
+        },
+        "validation_x": {
+          "shape": [
+            20000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "12fc70d2c30113da81214f7e18685becdc4b937e6be39c26478cf59fb7963b8f"
+        },
+        "validation_y": {
+          "shape": [
+            20000
+          ],
+          "dtype": "float32",
+          "sha256": "f25fd8584772be30bceb2d4d63ab11d61f6c9fc6ad68ef8d4dc02928bfd659ae"
+        }
+      },
+      "2026108104": {
+        "initial_weight": {
+          "shape": [
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "e06ebcb462aceaf2cc227ea8126dbf4d6cb2faceb2672f1262289383d93c59ad"
+        },
+        "initial_bias": {
+          "shape": [],
+          "dtype": "float32",
+          "sha256": "4127abbe89534f82193225a00b943becc350e3ff1e047798c28b936174779f5b"
+        },
+        "train_x": {
+          "shape": [
+            10000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "faae555fa750ec34ddc53e94d17516a48d889adf55ad2cf38762de95ca1c5aeb"
+        },
+        "train_y": {
+          "shape": [
+            10000
+          ],
+          "dtype": "float32",
+          "sha256": "8a3be63a21995c22d16835c4dcbf74057052f0b09413a08fd8a8f0084b0b2c74"
+        },
+        "validation_x": {
+          "shape": [
+            20000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "774949960a794aeb4958315c3e0088bb5e3e510c3fc4f8846da3eb07e6515042"
+        },
+        "validation_y": {
+          "shape": [
+            20000
+          ],
+          "dtype": "float32",
+          "sha256": "299245a835dbd9d559c7af42fe90ff8798e53d3ceab25794125fbb71e3db82cd"
+        }
+      },
+      "2026108105": {
+        "initial_weight": {
+          "shape": [
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "ef8afc6527fac2007a1ae7886fe2e0937906996635ea494147dc4240aed43508"
+        },
+        "initial_bias": {
+          "shape": [],
+          "dtype": "float32",
+          "sha256": "eef0876cc17f81675cce883edc8372e3277197a31e4a121b013c941f290a9941"
+        },
+        "train_x": {
+          "shape": [
+            10000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "88aea5be4dcd2b1b09c980d6dd2bbf6e4b7ca949c7a809df01a73a64bf23cd9a"
+        },
+        "train_y": {
+          "shape": [
+            10000
+          ],
+          "dtype": "float32",
+          "sha256": "d153ace7f0d26fa094ee89f48594b8c6a378d558d4eeb4bb6b0a1ba682fe44d8"
+        },
+        "validation_x": {
+          "shape": [
+            20000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "57d61c40a784eb27c25fc6afecbd6021b860b25535f3854da4e937b73d827e9c"
+        },
+        "validation_y": {
+          "shape": [
+            20000
+          ],
+          "dtype": "float32",
+          "sha256": "c42371598125a55e9627d01adbf0db3a95164bf56384b8fdd1d42844bc0aca03"
+        }
+      }
+    },
+    "n_test": 30000,
+    "test_array_fingerprints": {
+      "2026108101": {
+        "test_x": {
+          "shape": [
+            30000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "8e294585bac56ecd4720a9dfc8a761f4e5e0f77aea23cf50931f6a2d2ba3c4cd"
+        },
+        "test_y": {
+          "shape": [
+            30000
+          ],
+          "dtype": "float32",
+          "sha256": "d6e29acb483fb43b8d89b459c867cbe0b97144733b1edeec6a0606662bd455fd"
+        }
+      },
+      "2026108102": {
+        "test_x": {
+          "shape": [
+            30000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "de2f841dc81d19831d086db9880f68dbfd62d597c24b431f0b885c99d726a48d"
+        },
+        "test_y": {
+          "shape": [
+            30000
+          ],
+          "dtype": "float32",
+          "sha256": "b5ab3cf654aa62f6a8800cf81ea8a41ae8728ec319fe4a14dca542d27c87970b"
+        }
+      },
+      "2026108103": {
+        "test_x": {
+          "shape": [
+            30000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "cce3d985d9d654c0e1026ed51bbdb3229edb9573c928eef0c6be2bc8ec92c922"
+        },
+        "test_y": {
+          "shape": [
+            30000
+          ],
+          "dtype": "float32",
+          "sha256": "c46eae0e71af6b87221dd03cdf3495dd5107679e0a40632919bb72a112ff05bb"
+        }
+      },
+      "2026108104": {
+        "test_x": {
+          "shape": [
+            30000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "198e8708deb5c3803506eba27fbecfcd3912a572221e970a2d81fd22b2ef28b2"
+        },
+        "test_y": {
+          "shape": [
+            30000
+          ],
+          "dtype": "float32",
+          "sha256": "3bf5890cf7e0b502215e2a990c97da84164229c184efeaf26420576c8b1d654b"
+        }
+      },
+      "2026108105": {
+        "test_x": {
+          "shape": [
+            30000,
+            64
+          ],
+          "dtype": "float32",
+          "sha256": "cb0031b8c3b49631cc63d16c8fdc3f4100757edb13c13405bb465c3a89de024d"
+        },
+        "test_y": {
+          "shape": [
+            30000
+          ],
+          "dtype": "float32",
+          "sha256": "9dd1692578dbd08a908c7a6306646ff46c5821d06052ee6a9db249e6f59fc8c5"
+        }
+      }
+    }
+  },
+  "boro": {
+    "epochs": 45,
+    "batch_size": 256,
+    "model_optimizer": {
+      "name": "AdamW",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08
+    },
+    "margin_optimizer": {
+      "lr": 1e-05,
+      "weight_decay": 0
+    },
+    "loss_defaults": {
+      "target_precision": 0.95,
+      "initial_margin": 0.2,
+      "positive_pair_weight": 1.0,
+      "negative_pair_weight": 1.0,
+      "history_pair_weight": 1.25,
+      "current_pair_weight": 0.2,
+      "scale_mode": "boundary_band",
+      "upper_temperature": 1.0,
+      "lower_temperature": 1.0,
+      "lower_band": 0.35,
+      "min_pos_weight": 0.4,
+      "far_below_suppression": 0.05,
+      "boundary_start_epoch": 3,
+      "threshold_momentum": 0.5,
+      "max_prev_positives": 5000,
+      "max_prev_negatives": 5000,
+      "use_negative_scale": false,
+      "negative_temperature": 1.0,
+      "min_negative_weight": 0.05,
+      "current_hard_negatives": 16,
+      "soft_rank_temperature": 0.6,
+      "boundary_negative_weight": 0.5,
+      "boundary_gap_weight": 0.15
+    }
+  },
+  "focal": {
+    "epochs": 40,
+    "batch_size": 256,
+    "optimizer": {
+      "lr": 0.01,
+      "weight_decay": 0.0001,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08
+    },
+    "loss": {
+      "alpha": -1.0,
+      "gamma": 2.0,
+      "reduction": "mean"
+    }
+  },
+  "runtime": {
+    "python": "3.12.7",
+    "torch": "2.8.0",
+    "torchvision": "0.23.0",
+    "numpy": "1.26.4",
+    "scikit_learn": "1.5.1",
+    "scipy": "1.13.1",
+    "matplotlib": "3.9.2",
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 4
+  },
+  "configurations": [
+    {
+      "config_id": "C000",
+      "method": "BORO",
+      "loss_overrides": {},
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C006",
+      "method": "BORO",
+      "loss_overrides": {
+        "soft_rank_temperature": 0.15
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C007",
+      "method": "BORO",
+      "loss_overrides": {
+        "soft_rank_temperature": 0.3
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C008",
+      "method": "BORO",
+      "loss_overrides": {
+        "soft_rank_temperature": 1.2
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C009",
+      "method": "BORO",
+      "loss_overrides": {
+        "soft_rank_temperature": 2.4
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C010",
+      "method": "BORO",
+      "loss_overrides": {
+        "lower_band": 0.0875
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C011",
+      "method": "BORO",
+      "loss_overrides": {
+        "lower_band": 0.175
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C012",
+      "method": "BORO",
+      "loss_overrides": {
+        "lower_band": 0.7
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C013",
+      "method": "BORO",
+      "loss_overrides": {
+        "lower_band": 1.4
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C015",
+      "method": "BORO",
+      "loss_overrides": {
+        "boundary_negative_weight": 0.125
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C016",
+      "method": "BORO",
+      "loss_overrides": {
+        "boundary_negative_weight": 0.25
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C017",
+      "method": "BORO",
+      "loss_overrides": {
+        "boundary_negative_weight": 1.0
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C018",
+      "method": "BORO",
+      "loss_overrides": {
+        "boundary_negative_weight": 2.0
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C019",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_hard_negatives": 1
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C020",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_hard_negatives": 4
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C021",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_hard_negatives": 8
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C022",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_hard_negatives": 32
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C023",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_hard_negatives": 64
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C024",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_hard_negatives": 0
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C026",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.05
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C027",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.1
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C028",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.4
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C029",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.8
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "FOCAL",
+      "method": "Focal"
+    },
+    {
+      "config_id": "ML001",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.05
+      },
+      "margin_learning_rate": 1e-06,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML002",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.1
+      },
+      "margin_learning_rate": 1e-06,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML003",
+      "method": "BORO",
+      "loss_overrides": {},
+      "margin_learning_rate": 1e-06,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML004",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.4
+      },
+      "margin_learning_rate": 1e-06,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML005",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.8
+      },
+      "margin_learning_rate": 1e-06,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML006",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.05
+      },
+      "margin_learning_rate": 0.0001,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML007",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.1
+      },
+      "margin_learning_rate": 0.0001,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML008",
+      "method": "BORO",
+      "loss_overrides": {},
+      "margin_learning_rate": 0.0001,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML009",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.4
+      },
+      "margin_learning_rate": 0.0001,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML010",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.8
+      },
+      "margin_learning_rate": 0.0001,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "ML011",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.05
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": false
+    },
+    {
+      "config_id": "ML012",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.1
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": false
+    },
+    {
+      "config_id": "ML013",
+      "method": "BORO",
+      "loss_overrides": {},
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": false
+    },
+    {
+      "config_id": "ML014",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.4
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": false
+    },
+    {
+      "config_id": "ML015",
+      "method": "BORO",
+      "loss_overrides": {
+        "initial_margin": 0.8
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": false
+    },
+    {
+      "config_id": "C001",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_pair_weight": 0.0
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C002",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_pair_weight": 0.05
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C003",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_pair_weight": 0.1
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C004",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_pair_weight": 0.4
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "C005",
+      "method": "BORO",
+      "loss_overrides": {
+        "current_pair_weight": 0.8
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "HS001",
+      "method": "BORO",
+      "loss_overrides": {
+        "history_pair_weight": 0.3125
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "HS002",
+      "method": "BORO",
+      "loss_overrides": {
+        "history_pair_weight": 0.625
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "HS003",
+      "method": "BORO",
+      "loss_overrides": {
+        "history_pair_weight": 2.5
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    },
+    {
+      "config_id": "HS004",
+      "method": "BORO",
+      "loss_overrides": {
+        "history_pair_weight": 5.0
+      },
+      "margin_learning_rate": 1e-05,
+      "margin_trainable": true
+    }
+  ],
+  "figures": {
+    "core_parameters": {
+      "stem": "fig01_core_parameters_test",
+      "main_dimensions_mm": [
+        150,
+        158.7390977443609
+      ],
+      "panels": [
+        {
+          "panel_label": "a",
+          "field": "soft_rank_temperature",
+          "title": "Ranking temperature",
+          "symbol": "$T$",
+          "levels": [
+            0.15,
+            0.3,
+            0.6,
+            1.2,
+            2.4
+          ],
+          "default": 0.6,
+          "x_scale": "log2_actual_values",
+          "config_ids": [
+            "C006",
+            "C007",
+            "C000",
+            "C008",
+            "C009"
+          ]
+        },
+        {
+          "panel_label": "b",
+          "field": "lower_band",
+          "title": "Boundary bandwidth",
+          "symbol": "$\\ell$",
+          "levels": [
+            0.0875,
+            0.175,
+            0.35,
+            0.7,
+            1.4
+          ],
+          "default": 0.35,
+          "x_scale": "log2_actual_values",
+          "config_ids": [
+            "C010",
+            "C011",
+            "C000",
+            "C012",
+            "C013"
+          ]
+        },
+        {
+          "panel_label": "c",
+          "field": "boundary_negative_weight",
+          "title": "Boundary amplification",
+          "symbol": "$\\alpha$",
+          "levels": [
+            0.125,
+            0.25,
+            0.5,
+            1,
+            2
+          ],
+          "default": 0.5,
+          "x_scale": "log2_actual_values",
+          "config_ids": [
+            "C015",
+            "C016",
+            "C000",
+            "C017",
+            "C018"
+          ]
+        },
+        {
+          "panel_label": "d",
+          "field": "current_hard_negatives",
+          "title": "Hard-negative budget",
+          "symbol": "$K$",
+          "levels": [
+            1,
+            4,
+            8,
+            16,
+            32,
+            64,
+            "all"
+          ],
+          "default": 16,
+          "x_scale": "ordered_categories_connected",
+          "config_ids": [
+            "C019",
+            "C020",
+            "C021",
+            "C000",
+            "C022",
+            "C023",
+            "C024"
+          ]
+        },
+        {
+          "panel_label": "e",
+          "field": "current_pair_weight",
+          "title": "Current-term weight",
+          "symbol": "$\\lambda_c$",
+          "levels": [
+            0,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8
+          ],
+          "default": 0.2,
+          "x_scale": "zero_linear_then_log2",
+          "config_ids": [
+            "C001",
+            "C002",
+            "C003",
+            "C000",
+            "C004",
+            "C005"
+          ],
+          "fixed_condition": "$\\lambda_h=1.25$"
+        },
+        {
+          "panel_label": "f",
+          "field": "history_pair_weight",
+          "title": "History-term weight",
+          "symbol": "$\\lambda_h$",
+          "levels": [
+            0.3125,
+            0.625,
+            1.25,
+            2.5,
+            5
+          ],
+          "default": 1.25,
+          "x_scale": "log2_actual_values",
+          "config_ids": [
+            "HS001",
+            "HS002",
+            "C000",
+            "HS003",
+            "HS004"
+          ],
+          "fixed_condition": "$\\lambda_c=0.2$"
+        }
+      ],
+      "style": {
+        "font_family": "Times New Roman",
+        "BORO": "#B84F70",
+        "Focal": "#5B9FBF",
+        "ink": "#2C3037"
+      },
+      "focal_config_id": "FOCAL",
+      "layout": {
+        "rows": 3,
+        "columns": 2,
+        "left": 0.085,
+        "right": 0.98,
+        "wspace": 0.25,
+        "hspace": 0.66,
+        "top_margin_mm": 18.7,
+        "bottom_margin_mm": 13.2,
+        "legend_top_margin_mm": 0.55,
+        "reference_panel_mm": [
+          59.666666666666664,
+          29.360902255639093
+        ]
+      }
+    },
+    "margin_learning_rates": {
+      "stem": "fig02_margin_learning_rates_test",
+      "contract": {
+        "conditions": [
+          "lr_1e-6",
+          "lr_1e-5",
+          "lr_1e-4",
+          "fixed"
+        ],
+        "colors": {
+          "lr_1e-6": "#5B9FBF",
+          "lr_1e-5": "#B84F70",
+          "lr_1e-4": "#5E9E8D",
+          "fixed": "#969BA4"
+        },
+        "line_width_pt": 0.6,
+        "marker_size_pt": 2.2,
+        "x_levels": [
+          0.05,
+          0.1,
+          0.2,
+          0.4,
+          0.8
+        ],
+        "y_limits_percent": [
+          0,
+          12
+        ],
+        "y_upper_extension": "if max(mean)>=12: upper=2*(floor(max(mean)/2)+2)",
+        "ink": "#2C3037"
+      },
+      "config_ids": {
+        "lr_1e-6": [
+          "ML001",
+          "ML002",
+          "ML003",
+          "ML004",
+          "ML005"
+        ],
+        "lr_1e-5": [
+          "C026",
+          "C027",
+          "C000",
+          "C028",
+          "C029"
+        ],
+        "lr_1e-4": [
+          "ML006",
+          "ML007",
+          "ML008",
+          "ML009",
+          "ML010"
+        ],
+        "fixed": [
+          "ML011",
+          "ML012",
+          "ML013",
+          "ML014",
+          "ML015"
+        ]
+      }
+    }
+  },
+  "results": {
+    "path": "data/source/controlled/parameter_study.csv",
+    "split": "test",
+    "metric": "Recall@P95",
+    "unique_runs": 240,
+    "sha256": "05a080c62981c0662a0c215ad0b8d1589d5277fa99945e196bd53912c520eb92"
+  }
+}

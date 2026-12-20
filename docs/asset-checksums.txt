@@ -1,0 +1,4 @@
+380f78c047885254181bc3dff278a45f2870761e1d0bb62fc5fbd44a592c6467  boro-ade-scores.tar.gz
+4ff54c19d412d73e1addf2ff8d6b9a66643d799e7a68a4c2d1ab1c9bc0684fe7  boro-bm25-cache.tar.gz
+99685c9fdb2ca6d36a428f4265d4fac99fcdf923e875ccb7012d8eaf7e82fc08  boro-controlled-scores.tar.gz
+de642b32c96b92766f0253bdf8f09322ce85a2a365902bf7530546fee7ffc4f0  boro-prsm-scores.tar.gz

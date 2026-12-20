@@ -1,69 +1,42 @@
 # BORO
 
-This repository contains the BORO code, experiment configurations, source tables, and selected outputs for four studies: adverse drug event detection, proteoform–spectrum match (PrSM) rescoring, dense retrieval, and controlled boundary experiments.
+This repository accompanies the Nature Communications submission on BORO. It contains BORO code for controlled ranking experiments, adverse drug event (ADE) detection, proteoform–spectrum match (PrSM) rescoring and dense retrieval. The [reproduction guide](docs/reproducibility.md) maps the submitted figures to their data and commands.
 
-## Data and downloads
+## System requirements and installation
 
-Large raw inputs, downloaded collections, and pretrained weights are not tracked in Git. [`docs/data_sources.md`](docs/data_sources.md) lists their sources, expected paths, and preparation steps. The local data snapshot used for the current analyses is recorded in [`data/manifest.json`](data/manifest.json); it stores file sizes and SHA-256 digests for files under `data/raw`, `data/processed`, `data/pretrained`, and `data/source`.
+Use a 64-bit Linux or macOS machine with Conda and a POSIX shell. The demo and numerical figures run on CPU without external data. The demo was tested on macOS 15.1.1, arm64, with Python 3.12.7, NumPy 1.26.4, SciPy 1.13.1, scikit-learn 1.5.1 and PyTorch 2.8.0. See [envs](envs) for the full dependency lists. PrSM uses a separate Python 3.9 environment. The reference dense retrieval runs used Linux, an NVIDIA RTX 4090 D and CUDA 12.1.
 
-Run the following commands from the repository root after installing the environment in [`docs/reproducibility.md`](docs/reproducibility.md).
-
-### Download public resources
-
-`download_data.py` fetches the supported BEIR collections and the E5 model files. The fixed ADE split (`boro-ade-fixed-split.tar.gz`) and the PrSM TopPIC candidate XML files and classical feature models (`boro-prsm-inputs.tar.gz`) are distributed as GitHub Release assets at [GitHub Releases](https://github.com/jczhongcs/BORO/releases).
+Run from the repository root. Install only the environment for the task you want. Allow roughly 10–30 minutes for the first environment on a broadband connection. This is a planning estimate. Package downloads and environment resolution depend on the machine and network.
 
 ```bash
-# Download ADE fixed split and PrSM inputs from the latest GitHub Release and extract at repo root.
-curl -L -O https://github.com/jczhongcs/BORO/releases/latest/download/boro-ade-fixed-split.tar.gz
-curl -L -O https://github.com/jczhongcs/BORO/releases/latest/download/boro-prsm-inputs.tar.gz
-tar -xzf boro-ade-fixed-split.tar.gz
-tar -xzf boro-prsm-inputs.tar.gz
-
-# Download all supported BEIR collections and intfloat/e5-small-v2.
-python scripts/download_data.py --resource all
-
-# Download only the collections needed for an experiment.
-python scripts/download_data.py --resource beir --datasets scifact fiqa
-python scripts/download_data.py --resource e5
-
-# Preview downloads and extraction without network or filesystem changes.
-python scripts/download_data.py --resource all --dry-run
-```
-
-### Prepare derived inputs
-
-`prepare_data.py` generates the derived ADE and controlled splits, builds the PrSM feature cache from local XML files and feature models, and prepares BEIR directories. Existing outputs are skipped rather than overwritten.
-
-```bash
-python scripts/prepare_data.py --task ade --seeds 20260417
-python scripts/prepare_data.py --task controlled --seeds 7103 7121
-python scripts/prepare_data.py --task prsm
-python scripts/prepare_data.py --task ir --ir-datasets scifact
-
-# Run every preparation family for which the required inputs are available.
-python scripts/prepare_data.py --task all
-
-# Preview all preparation actions without downloading or writing files.
-python scripts/prepare_data.py --task all --dry-run
-```
-
-The manifest is a snapshot rather than a live index. To check an individual entry, compute `shasum -a 256 <path>` and compare it with the corresponding `sha256` value in `data/manifest.json`. The manifest excludes itself from the hash list.
-
-## Reproduction
-
-Run the commands from the repository root after installing the environments described in [`docs/reproducibility.md`](docs/reproducibility.md):
-
-```bash
+conda env create -f envs/ade-controlled.yml
+conda activate boro-ade-controlled
 export PYTHONPATH="$PWD/src"
-python -m boro.ade.train --output-dir "$RUN_OUTPUT/ade"
-python -m boro.prsm.train --seed 8256 --output-dir "$RUN_OUTPUT/prsm"
-python -m boro.ir.train --config experiments/ir/in_domain.yaml \
-  'datasets.selected=["scifact"]' "outputs.output_root=$RUN_OUTPUT/ir"
-python -m boro.controlled.train --seeds 7103 --output-dir "$RUN_OUTPUT/controlled"
+python scripts/verify_data.py
 ```
 
-The runnable training and evaluation paths in this checkout implement BORO. The files under `data/source` are fixed inputs used by the analysis and figure scripts. The `results` directory retains the predictions, metrics, and logs used for the reported reference runs.
+## Quick CPU demo
 
-## Citation
+```bash
+python scripts/demo.py
+```
 
-When citing a released version, use the repository commit or release tag that contains the code, configurations, source tables, and any result or checkpoint archives used for the reported analysis.
+The demo generates dataset 7103, fits the training-only reference scorer, trains BORO for 45 passes and checks 20 initial and final validation and test metrics against the archived run. It creates a fresh directory under `review_runs/` each time. Look in its `boro/seed_7103/` subdirectory for `trajectory.csv`, `scores.npz`, `final_state.pt` and `result.json`. One CPU run took 19.5 seconds after installation. The script checks an absolute tolerance of 0.000001 and reports differences.
+
+| Final test metric | Reference |
+| --- | ---: |
+| Maximum recall at precision ≥ 0.95 | 0.0801063653 |
+| Precision at that point | 0.9506903353 |
+| Accepted observations | 507 |
+| Average precision | 0.7720046518 |
+
+The recall above is a fraction. For seed 7103 this equals 8.0106%. Figure 2e reports the mean across 20 datasets. A validation-selected threshold applied to a test set answers a different question.
+
+## Reproduce the analyses
+
+- [Run the training, evaluation and plotting commands](docs/reproducibility.md). The numerical figures use the included source tables and [Source Data workbook](data/source/NC_Source_Data.xlsx).
+- [Download and verify inputs](docs/data_sources.md). The original [ADE split](https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-ade-fixed-split.tar.gz) and [PrSM inputs](https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-prsm-inputs.tar.gz) stay pinned to v1.0.0.
+- [Check archived scores](docs/scores.md) or review the [run identifiers](docs/provenance.md). The companion archives contain selected numeric predictions and frozen BM25 candidates. The score guide lists coverage and gaps. Historical identifiers `arl` and `AdaptiveRankLoss` refer to BORO.
+- [Boundary ablations](docs/ablations.md), [training and parameter sensitivity](docs/fig9.md) and [dense retrieval](docs/ir.md) have separate instructions.
+
+The repository retains reference summaries in `results/`. Use a fresh output directory for training. Comparator coverage varies by experiment. The code includes the matched controls documented above and does not implement every comparator from the original external projects. Cite the exact code revision and input archive versions used for a reproduction.

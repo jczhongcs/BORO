@@ -1,0 +1,126 @@
+{
+  "seeds": [
+    4231652645,
+    3444444001,
+    2965485579,
+    3428348361,
+    2575154240,
+    4078398603,
+    1534673768,
+    1407120744,
+    1136867556,
+    2989816565,
+    1383187952,
+    1617422820,
+    3775646619,
+    1039369115,
+    1825532970,
+    3466241182,
+    3743315280,
+    3760351221,
+    3324412451,
+    3281785702
+  ],
+  "data": {
+    "world_seed": 2026072907,
+    "n_features": 64,
+    "prevalence": 0.2,
+    "positive_overlap_fraction": 0.75,
+    "negative_overlap_fraction": 0.1,
+    "easy_separation": 1.6,
+    "overlap_location": 0.65,
+    "secondary_separation": 0.85,
+    "easy_secondary_conflict": 0.25,
+    "informative_sd": 0.95,
+    "nuisance_sd": 1,
+    "split_sizes": {
+      "train": 10000,
+      "validation": 20000,
+      "test": 30000
+    }
+  },
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 4
+  },
+  "batch_size": 256,
+  "methods": {
+    "boro_q50": {
+      "epochs": 45,
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08
+      },
+      "margin_lr": 1e-05,
+      "boundary": "global_all_training_score_median"
+    },
+    "bce": {
+      "epochs": 25,
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.01,
+        "weight_decay": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "foreach": null,
+        "fused": null
+      },
+      "boundary": null
+    },
+    "boro": {
+      "epochs": 45,
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08
+      },
+      "margin_lr": 1e-05,
+      "boundary": "precision95_frontier"
+    }
+  },
+  "loss": {
+    "target_precision": 0.95,
+    "initial_margin": 0.2,
+    "positive_pair_weight": 1,
+    "negative_pair_weight": 1,
+    "history_pair_weight": 1.25,
+    "current_pair_weight": 0.2,
+    "scale_mode": "boundary_band",
+    "upper_temperature": 1,
+    "lower_temperature": 1,
+    "lower_band": 0.35,
+    "min_pos_weight": 0.4,
+    "far_below_suppression": 0.05,
+    "boundary_start_epoch": 3,
+    "threshold_momentum": 0.5,
+    "max_prev_positives": 5000,
+    "max_prev_negatives": 5000,
+    "use_negative_scale": false,
+    "negative_temperature": 1,
+    "min_negative_weight": 0.05,
+    "current_hard_negatives": 16,
+    "soft_rank_temperature": 0.6,
+    "boundary_negative_weight": 0.5,
+    "boundary_gap_weight": 0.15
+  },
+  "evaluation": {
+    "precision": 0.95,
+    "metric": "stable_prefix_maximum_recall",
+    "fixed_final_epoch": true
+  }
+}

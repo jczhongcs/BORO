@@ -21,7 +21,7 @@ SLATE, SOFT_SLATE, LIGHT = ('#637A91', '#92A1B2', '#CDD4DC')
 BINS = ['11–20', '21–30', '31–50', '51–100', '>100']
 COLORS = [ROSE, ROSE_SOFT, '#AEB9C6', '#CAD1D9', '#E1E5EA']
 SETTINGS = ['scifact|random', 'fiqa|random', 'nfcorpus|random', 'scifact|bm25', 'fiqa|bm25', 'nfcorpus|bm25', 'arguana|source-only', 'dbpedia-entity|source-only', 'scidocs|source-only']
-LABELS = ['SciFact · random', 'FiQA · random', 'NFCorpus · random', 'SciFact · BM25', 'FiQA · BM25', 'NFCorpus · BM25', 'ArguAna · source-only', 'DBPedia-Entity · source-only', 'SciDocs · source-only']
+LABELS = ['SciFact · random', 'FiQA · random', 'NFCorpus · random', 'SciFact · BM25', 'FiQA · BM25', 'NFCorpus · BM25', 'ArguAna · zero-shot', 'DBPedia-Entity · zero-shot', 'SciDocs · zero-shot']
 
 def load_data():
     return {key: pd.read_csv(ROOT / 'data/source' / path) for key, path in {'ade_curve': 'boundary/cumulative_frontier_rescue.csv', 'ade_bands': 'boundary/frontier_band_summary.csv', 'ade_seeds': 'boundary/frontier_band_by_seed.csv', 'prsm_similarity': 'prsm/boundary_metrics.csv', 'prsm_units': 'prsm/boundary_per_file.csv', 'ir_origins': 'boundary/relevant_entrant_origin_by_setting_seed.csv'}.items()}
@@ -148,6 +148,7 @@ def draw_ir(fig, d):
     return {'ir_setting_count': 9, 'ir_seed_setting_count': 45, 'ir_total_entrant_events': int(agg.Events.sum()), 'ir_row_events': agg.Events.tolist(), 'ir_row_sums_pct': left.tolist(), 'ir_near_rank_11_30_pct': near.tolist()}
 
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     d = load_data()
     style()
     fig = plt.figure(figsize=(W / 25.4, H / 25.4), dpi=150)
@@ -168,7 +169,7 @@ def main():
     checks['font_sizes_pt'] = sorted(fonts)
     checks['text_outside_canvas'] = outside
     assert not outside, outside
-    base = OUT / 'fig6'
+    base = OUT / 'fig7'
     for fmt in ['svg', 'pdf', 'png', 'tiff']:
         kw = {'dpi': 600 if fmt == 'tiff' else 300}
         if fmt == 'tiff':

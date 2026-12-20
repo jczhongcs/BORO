@@ -23,7 +23,7 @@ METHODS = ['InfoNCE', 'Triplet', 'ADNCE', 'AoE', 'DMCL', 'BORO']
 METRICS = ['R@1', 'R@5', 'R@10', 'R@20', 'NDCG@1', 'NDCG@5', 'NDCG@10', 'NDCG@20', 'MRR@10', 'MAP@100']
 DISPLAY_METRICS = ['R@10', 'NDCG@5', 'NDCG@10', 'NDCG@20', 'MRR@10']
 METHOD_STYLE = {'InfoNCE': {'color': '#9DA4AA', 'edge': '#727980'}, 'Triplet': {'color': '#AF96CA', 'edge': '#8466A6'}, 'ADNCE': {'color': '#879CC1', 'edge': '#5F78A6'}, 'AoE': {'color': '#5DA394', 'edge': '#3A7E70'}, 'DMCL': {'color': '#78B7C7', 'edge': '#4F8E9F'}, 'BORO': {'color': '#E1546B', 'edge': '#B62F49'}}
-GROUP_STYLE = {'In-domain / random': {'color': '#4B77B3', 'band': '#F7F9FC', 'label': 'In-domain /\nrandom'}, 'In-domain / BM25': {'color': '#278C88', 'band': '#F6FAFA', 'label': 'In-domain /\nBM25'}, 'Zero-shot': {'color': '#7660A3', 'band': '#FAF8FC', 'label': 'Source-only\ntransfer'}}
+GROUP_STYLE = {'In-domain / random': {'color': '#4B77B3', 'band': '#F7F9FC', 'label': 'In-domain /\nrandom'}, 'In-domain / BM25': {'color': '#278C88', 'band': '#F6FAFA', 'label': 'In-domain /\nBM25'}, 'Zero-shot': {'color': '#7660A3', 'band': '#FAF8FC', 'label': 'Zero-shot'}}
 GROUPS = [('In-domain / random', 0, 2), ('In-domain / BM25', 3, 5), ('Zero-shot', 6, 8)]
 GROUP_LABEL_RIGHT_X = 0.086
 HEAT_CMAP = mcolors.LinearSegmentedColormap.from_list('boro_delta', ['#6E97C5', '#F7F7F7', '#E45A74'])
@@ -323,7 +323,8 @@ def render_figure(paired_path: Path, settings_path: Path, effects_path: Path, ba
     outer = fig.add_gridspec(2, 1, height_ratios=[0.94, 1.06], left=0.205, right=0.965, top=0.985, bottom=0.055, hspace=0.205)
     _plot_panel_a(fig, outer[0], paired, settings)
     _plot_panel_b(fig, outer[1], multimetric_runs)
-    base = output_dir / 'fig5'
+    output_dir.mkdir(parents=True, exist_ok=True)
+    base = output_dir / 'fig6'
     outputs = [base.with_suffix('.svg'), base.with_suffix('.pdf'), base.with_suffix('.png'), base.with_suffix('.tiff')]
     fig.savefig(outputs[0], format='svg', facecolor='white')
     fig.savefig(outputs[1], format='pdf', facecolor='white')

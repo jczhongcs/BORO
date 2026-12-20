@@ -1,86 +1,114 @@
-# Reproduction notes
+# Reproducing the submitted analyses
 
-Commands below assume the repository root as the working directory. The BORO package is under `src/boro` and experiment configurations are under `experiments`.
+Run the following setup in each new shell from the repository root. Create environments once, as needed. The examples use distinct subdirectories under a fresh output directory. Repeat this setup to start a new run.
 
 ```bash
 export PYTHONPATH="$PWD/src"
-export PYTHONDONTWRITEBYTECODE=1
-export OMP_NUM_THREADS=4
-export MKL_NUM_THREADS=4
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+mkdir -p "$PWD/review_runs"
+export RUN_OUTPUT="$(mktemp -d "$PWD/review_runs/run.XXXXXXXX")"
+export BORO_FIGURE_OUTPUT="$RUN_OUTPUT/figures"
 ```
 
-## Environments
+| Task | Create environment | Activate |
+| --- | --- | --- |
+| CPU demo, controlled, ADE, plots, score checks and tests | `conda env create -f envs/ade-controlled.yml` | `conda activate boro-ade-controlled` |
+| PrSM feature reconstruction and training | `conda env create -f envs/prsm.yml` | `conda activate boro-prsm` |
+| Dense retrieval on CUDA Linux | `conda env create -f envs/ir.yml` | `conda activate boro-ir` |
 
-ADE, controlled experiments, and figure generation use Python 3.12 with NumPy 1.26.4, SciPy 1.13.1, pandas 2.2.2, scikit-learn 1.5.1, joblib 1.4.2, and PyTorch 2.8.0.
+The [input guide](data_sources.md) specifies the versioned archives and hash checks. Use the [run list](provenance.md) for all seeds. Commands that name a single seed illustrate one repeat. A new training run and a figure drawn from the submitted tables are separate checks.
 
-PrSM feature reconstruction uses Python 3.9.21 with NumPy 2.0.2, SciPy 1.13.1, pandas 2.2.3, scikit-learn 1.5.2, joblib 1.4.2, XGBoost 2.1.1, and PyTorch 2.5.1.
-
-IR production runs use Python 3.8.10, PyTorch 2.4.1+cu121, Transformers 4.46.3, FAISS 1.8.0, NumPy 1.24.4, pandas 2.0.3, and rank_bm25 on an NVIDIA RTX 4090 D. In-domain runs use 32-bit floating point; MS MARCO source training uses mixed precision. E5 weights and the tokenizer are in `data/pretrained/e5`. Full-corpus retrieval uses FAISS `IndexFlatIP` when enabled and falls back to exact PyTorch blockwise inner products when FAISS is unavailable.
-
-## Data and outputs
-
-The data map and download locations are in [`data_sources.md`](data_sources.md).
-
-- `data/raw`: ADE JSONL files, PrSM XML files, and the included BEIR archives.
-- `data/processed`: ADE splits and features, PrSM feature caches, IR negatives and qrels, and controlled datasets.
-- `data/pretrained`: PrSM feature models and E5 weights.
-- `data/source`: Source tables used by the figure scripts.
-- `results`: predictions, metrics, logs, figures, and selected checkpoints for BORO and the stored reference runs.
-
-IR transfer runs need the MS MARCO, ArguAna, DBPedia-Entity, and SciDocs collections. The loader downloads a missing collection from the BEIR endpoint. The result directories contain resolved configurations and, where available, model checkpoints. Only BORO training and evaluation code is included in this checkout; stored reference outputs are retained for the reported analyses.
-
-## Training and evaluation
-
-`RUN_OUTPUT` below is an output directory chosen by the user; it keeps new runs separate from the supplied result directories.
+## Controlled ranking and ADE
 
 ```bash
+conda activate boro-ade-controlled
+python scripts/verify_data.py
+python -m pytest -q
+python scripts/prepare_data.py --task all --dry-run
+python scripts/prepare_data.py --task controlled
+python scripts/verify_data.py --scope controlled
+python -m boro.controlled.train --output-dir "$RUN_OUTPUT/controlled" \
+  --seeds 7103 7121 7151 7177 7207 7237 7253 7283 7307 7331 \
+          7351 7387 7411 7433 7457 7481 7507 7529 7559 7583
+```
+
+The main cohort uses world seed 2026072907 and initialization seed equal to the dataset seed plus 1,000,000. A separate L2 logistic regression fitted on standardized training data supplies the common audit scorer. The default training uses 45 passes, batch size 256 and learning rate 0.001. The independent 20-dataset ablation for Fig. 2f and the 240 sensitivity runs use their own configurations.
+
+After extracting the v1.0.0 ADE archive, run the following commands. The trainer applies the same data protocol to the fixed raw split and saves the splits it actually uses with the new run.
+
+```bash
+python scripts/verify_data.py --scope ade
+python scripts/prepare_data.py --task ade
+python scripts/verify_data.py --scope ade-splits
 python -m boro.ade.train --output-dir "$RUN_OUTPUT/ade"
-python -m boro.ade.ablation --variants uniform_weights no_boundary_local_selection hard_example_matched --output-dir "$RUN_OUTPUT/ade_ablation"
-python -m boro.prsm.train --seed 8256 --output-dir "$RUN_OUTPUT/prsm"
-python -m boro.prsm.evaluate --model results/prsm/boro/seed_8256/model.pkl --output-dir "$RUN_OUTPUT/prsm_evaluation"
-python -m boro.prsm.prepare --output-dir "$RUN_OUTPUT/prsm_features"
+python -m boro.ade.ablation --variants uniform_weights no_boundary_local_selection hard_example_matched \
+  --output-dir "$RUN_OUTPUT/ade_components"
 ```
 
-ADE uses ten seeds for the main analysis and five seeds for component analyses. The PrSM BORO entry point supports the five seeds listed in `docs/provenance.md`; feature reconstruction uses the four models in `data/pretrained/prsm` and produces eight input features. PrSM statistics are recomputed from the model score, TopPIC e-value, and target/decoy label using a stable sort and the requested FDR.
+ADE uses ten main seeds and five component-analysis seeds. The test-set frontier maximizes recall among thresholds satisfying the specified precision on the test set. The threshold-transfer analysis selects on validation and applies that threshold to the test set. See [archived prediction checks](scores.md) for the available inputs to each calculation.
 
-For ADE and controlled experiments, the code reports both the evaluated-set operating point and the validation-threshold transfer fields where available. The former measures the best operating point on the evaluated set; the latter applies a threshold selected on validation data to the test set.
+## PrSM
 
-### IR in-domain example
+Extract the [v1.0.0 PrSM archive](data_sources.md#prsm-rescoring) before preparation. This workflow starts with frozen TopPIC candidate XMLs and four feature models. Training consumes the reconstructed features. Evaluation reads the checkpoint generated by that training command.
 
 ```bash
-python -m boro.ir.train --config experiments/ir/in_domain.yaml 'datasets.selected=["scifact"]' experiment.seed=42 "outputs.output_root=$RUN_OUTPUT/ir"
+conda activate boro-prsm
+python scripts/verify_data.py --scope prsm
+python scripts/prepare_data.py --task prsm
+python scripts/verify_data.py --scope prsm-cache
+SEED=8256
+python -m boro.prsm.train --seed "$SEED" --output-dir "$RUN_OUTPUT/prsm"
+python -m boro.prsm.evaluate --model "$RUN_OUTPUT/prsm/seed_$SEED/model.pkl" \
+  --output-dir "$RUN_OUTPUT/prsm_eval_$SEED"
 ```
 
-Set `datasets.selected` to `scifact`, `fiqa`, or `nfcorpus`, and use seeds 42–46. Random and BM25 negatives are separate settings; BM25 uses `negative_sampling.name=bm25` and `negative_sampling.use_bm25=true`.
+Expect 105 rows in `counts.csv` per seed, covering 35 test files and three FDR limits. Compare to the BORO rows for that seed in `data/source/prsm/fdr_per_file.csv`. Use 1729, 3407, 4969 and 7919 for the other four repeats. The historical fold IDs in the reconstructed training cache are per-file annotations. The main BORO run uses all 12 training files.
 
-### IR source training
+## Dense retrieval
+
+Follow [the retrieval guide](ir.md) for the exact input checks, six in-domain settings, MS MARCO source training and three transfer targets. The encoder requires the six local E5-small-v2 files. BM25 uses the three frozen training pools. In-domain and source training use seeds 42–46. For example, after source training in the retrieval guide, keep its `RUN_OUTPUT` value and evaluate ArguAna with the matching checkpoint.
 
 ```bash
-python -m boro.ir.train --config experiments/ir/transfer.yaml experiment.seed=42 "outputs.output_root=$RUN_OUTPUT/transfer"
+conda activate boro-ir
+SEED=42
+SOURCE="$RUN_OUTPUT/source/msmarco_random/seed_$SEED"
+python -m boro.ir.train --config "$SOURCE/config_resolved.yaml" \
+  model.hf_name=data/pretrained/e5 "model.init_from=$SOURCE/last_model" \
+  'datasets.selected=[arguana]' datasets.eval_split=test training.epochs=0 \
+  training.train_only=false selector.enabled=false outputs.save_model=false \
+  "outputs.output_root=$RUN_OUTPUT/arguana_example"
 ```
 
-For a target-domain evaluation, start from the resolved source configuration, set `datasets.selected` and `datasets.eval_split=test`, use `training.epochs=0`, `training.train_only=false`, `selector.enabled=false`, and `outputs.save_model=false`, and point `model.init_from` to the source-domain `last_model`. Keep the loss settings from source training and use a separate output directory for each target domain.
+Historical source YAMLs are preserved. The override selects the local encoder path and the source checkpoint supplies the learned weights. The reference rankings are summarized in the IR source tables. Full ranking files are outside the companion archive set.
 
-### Controlled experiments
+## Figure map
+
+The map uses the submitted NC numbering. Some module names predate that numbering. The numerical panels read the archived inputs directly. The conceptual schematic in Fig. 1 and workflow artwork in Figs. 3a, 4d and 6c are manuscript illustrations. Use the manuscript for the final layouts.
+
+| Submitted figure | Module under `boro.figures` | Main input or purpose |
+| --- | --- | --- |
+| 1 | — | Conceptual illustration |
+| 2 | `fig2` | Controlled gradients, ranking and recall including the separate boundary ablation |
+| 3b–d | `fig3` | ADE results |
+| 4a–c | `fig4` | PrSM per-species, pooled and FDR analyses |
+| 5 | `prsm_coverage` | Coverage and spectral support from Source Data |
+| 6a–b | `fig5` | In-domain and transfer retrieval |
+| 7 | `fig6` | Boundary-local changes |
+| 8 | `nc_boundary_controls` | ADE and PrSM controls and ablations from Source Data |
+| 9 | `training_sensitivity` | Loss histories and controlled parameter study |
+| Supplementary 1 | `ed2` | Additional target PrSMs versus TopPIC at 1% FDR for 35 datasets and seven objectives, averaged over five seeds |
+| Supplementary 2 | `shared_adam` | Shared-Adam PrSM comparison from Source Data |
 
 ```bash
-python -m boro.controlled.train --seeds 7103 --output-dir "$RUN_OUTPUT/controlled"
+conda activate boro-ade-controlled
+export BORO_FIGURE_OUTPUT="$RUN_OUTPUT/figures"
+(
+set -e
+for plot in fig2 fig3 fig4 prsm_coverage fig5 fig6 nc_boundary_controls training_sensitivity ed2 shared_adam
+do
+  python -m "boro.figures.$plot"
+done
+)
 ```
 
-Pass the 20 seeds listed in `docs/provenance.md` to reproduce the supplied repeats. The default configuration uses a precision target of 0.95, learning rate 0.001, 45 training passes, evaluation every five passes, and batch size 256. Data-generation code is in `boro.controlled.data`; the world seed and other seeds are in `experiments/controlled/config.json` and the generated JSON files.
-
-## Figure inputs
-
-Set `BORO_FIGURE_OUTPUT=results/figures` before running a figure script. The scripts use the following source tables:
-
-| Figure | Entry point | Source data |
-|---|---|---|
-| Figure 2 | `boro.figures.fig2` | `data/source/controlled` |
-| Figure 3 | `boro.figures.fig3` | `data/source/ade` |
-| Figure 4 | `boro.figures.fig4` | `data/source/prsm` |
-| Figure 5 | `boro.figures.fig5` | `data/source/ir` |
-| Figure 6 | `boro.figures.fig6` | Boundary-analysis tables |
-| Extended Data Figure 1 | `boro.figures.ed2` | PrSM file summaries |
-| Extended Data Figure 2 | `boro.figures.ed3` | PrSM entity summaries |
-| Extended Data Figure 3 | `boro.figures.ed4` | PrSM feature summaries |
-| Extended Data Figure 4 | `boro.figures.boundary_controls` | ADE and PrSM ablation tables |
+For ablation retraining see [Figs. 2f and 8c–e](ablations.md). For validation of the archived curves and a single-run or full parameter sweep see [Fig. 9](fig9.md). The shared-Adam comparison uses the archived count tables in the [source workbook](../data/source/NC_Source_Data.xlsx). Its plotting command does not train the seven objectives.

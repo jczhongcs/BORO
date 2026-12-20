@@ -118,7 +118,7 @@ def validate_entity_data(accepted: pd.DataFrame, effects: pd.DataFrame) -> tuple
         for field, observed in checks.items():
             if observed != int(row[field]):
                 raise ValueError(f'Corrected {field}-count mismatch for {entity}')
-        if int(row['n_datasets']) != 35:
+        if int(row['n_files']) != 35:
             raise ValueError(f'Corrected file count mismatch for {entity}')
     return (subset, effect_subset)
 
@@ -184,6 +184,7 @@ DATA = ROOT / 'data/source/prsm'
 OUT = Path(os.environ.get('BORO_FIGURE_OUTPUT', str(ROOT / 'results/figures')))
 
 def save_bundle(fig, stem, title):
+    OUT.mkdir(parents=True, exist_ok=True)
     paths = {}
     for ext in ['pdf', 'svg', 'png', 'tiff']:
         path = OUT / f'ed3.{ext}'

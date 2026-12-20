@@ -146,7 +146,7 @@ def train_one(method: str, seed: int, dataset_path: Path, output_dir: Path, targ
     run_dir = output_dir / ('boro' if method in BORO_METHODS else method) / f'seed_{seed}'
     result_path = run_dir / 'result.json'
     if result_path.exists() and (not force):
-        return json.loads(result_path.read_text(encoding='utf-8'))
+        raise FileExistsError(f"Result already exists at {result_path}. Specify a new --output-dir.")
     set_torch_seed(seed)
     dataset = load_dataset(dataset_path)
     train_x = torch.from_numpy(dataset['train_x']).float()

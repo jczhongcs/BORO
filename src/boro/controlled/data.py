@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.special import logsumexp
+from sklearn.linear_model import LogisticRegression
 
 @dataclass(frozen=True)
 class MixtureConfig:
@@ -58,6 +59,11 @@ def draw_split(rng: np.random.Generator, config: MixtureConfig, means: dict[str,
     posterior = np.exp(positive_log - np.logaddexp(positive_log, negative_log))
     return (observed.astype(np.float32), labels.astype(np.float32), posterior.astype(np.float32), overlap.astype(np.int8))
 
+def initialization_seed_for(data_seed: int) -> int:
+    """Initialization recorded for the original 20 controlled datasets (Fig. 2b–e)."""
+    return int(data_seed) + 1_000_000
+
+
 def generate_dataset(seed: int, config: MixtureConfig, *, world_seed: int | None=None, initialization_seed: int | None=None) -> dict[str, np.ndarray | dict]:
     world_rng = np.random.default_rng(int(seed) if world_seed is None else int(world_seed))
     sample_rng = np.random.default_rng(int(seed))
@@ -83,10 +89,25 @@ def generate_dataset(seed: int, config: MixtureConfig, *, world_seed: int | None
     for name in splits:
         values = splits[name]
         splits[name] = (standardize(values[0]), values[1], values[2], values[3])
-    resolved_initialization_seed = int(seed) + 700001 if initialization_seed is None else int(initialization_seed)
+    resolved_initialization_seed = initialization_seed_for(seed) if initialization_seed is None else int(initialization_seed)
     init_rng = np.random.default_rng(resolved_initialization_seed)
     bound = 1.0 / math.sqrt(config.n_features)
-    payload: dict[str, np.ndarray | dict] = {'initial_weight': init_rng.uniform(-bound, bound, size=config.n_features).astype(np.float32), 'initial_bias': np.asarray(init_rng.uniform(-bound, bound), dtype=np.float32), 'config': asdict(config), 'metadata': {'world_seed': int(seed) if world_seed is None else int(world_seed), 'data_seed': int(seed), 'initialization_seed': resolved_initialization_seed}}
+    # The common reference scorer for Fig. 2a–d uses only the training split.
+    x_train, y_train = splits["train"][:2]
+    probe = LogisticRegression(penalty="l2", C=1.0, solver="lbfgs", max_iter=1000, random_state=seed)
+    probe.fit(x_train, y_train.astype(int))
+    payload: dict[str, np.ndarray | dict] = {
+        "initial_weight": init_rng.uniform(-bound, bound, size=config.n_features).astype(np.float32),
+        "initial_bias": np.asarray(init_rng.uniform(-bound, bound), dtype=np.float32),
+        "audit_weight": probe.coef_.reshape(-1).astype(np.float32),
+        "audit_bias": np.asarray(probe.intercept_[0], dtype=np.float32),
+        "config": asdict(config),
+        "metadata": {
+            "world_seed": int(seed) if world_seed is None else int(world_seed),
+            "data_seed": int(seed),
+            "initialization_seed": resolved_initialization_seed,
+        },
+    }
     for name, (x, y, probability, overlap) in splits.items():
         payload[f'{name}_x'] = x
         payload[f'{name}_y'] = y

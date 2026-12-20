@@ -1,13 +1,12 @@
 {
   "manifest_schema": "boro-data-manifest-v1",
-  "snapshot_label": "boro-paper-snapshot-2026-10-18",
-  "generated_at": "2026-10-18T22:53:32+08:00",
-  "repository_commit": "f140526b7e28b9e0d35b9a4a085720cc3da9a66d",
+  "snapshot_label": "boro-nc-review-d5067ac",
   "manifest_path": "data/manifest.json",
   "notes": [
-    "File hashes cover data/raw, data/processed, data/pretrained, and data/source.",
-    "The manifest itself is excluded from the file list to avoid a self-referential hash.",
-    "Raw public datasets remain local; use the download and preparation scripts to recreate them."
+    "The base commit identifies the parent code, and source_snapshot identifies the inherited local data inventory.",
+    "Raw, processed and pretrained digests remain unchanged. Most of these files are external to Git.",
+    "The review inventory adds NC_Source_Data.xlsx and records LF-normalized bytes for three CSVs. The inventory excludes itself.",
+    "Companion archive checksums are in docs/asset-checksums.txt."
   ],
   "provenance": {
     "ade": {
@@ -17,7 +16,6 @@
     },
     "prsm": {
       "upstream_access": [
-        "https://bit.ly/3pkGB03",
         "https://www.ebi.ac.uk/pride/archive/projects/PXD026178",
         "https://www.ebi.ac.uk/pride/archive/projects/PXD026128",
         "https://www.ebi.ac.uk/pride/archive/projects/PXD029703",
@@ -25,10 +23,12 @@
         "https://www.ebi.ac.uk/pride/archive/projects/PXD018772",
         "https://www.ebi.ac.uk/pride/archive/projects/PXD017382",
         "https://www.ebi.ac.uk/pride/archive/projects/PXD034368",
-        "https://www.ebi.ac.uk/pride/archive/projects/PXD046651"
+        "https://www.ebi.ac.uk/pride/archive/projects/PXD046651",
+        "https://www.ebi.ac.uk/pride/archive/projects/PXD026137",
+        "https://www.ebi.ac.uk/pride/archive/projects/PXD026141"
       ],
       "version": "file_manifest_snapshot",
-      "notes": "The train/test CSV manifests provide file mappings and SHA-256 values."
+      "notes": "The CSV manifests record file identities and hashes. The PRIDE links cover human training files and the non-zebrafish test collections. See docs/data_sources.md for the frozen XML archive and historical zebrafish source."
     },
     "ir": {
       "upstream_template": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/{name}.zip",
@@ -42,7 +42,7 @@
         "nfcorpus"
       ],
       "version": "endpoint_archive_snapshot",
-      "notes": "The archive hash in this manifest pins the local download used by the project."
+      "notes": "The three in-domain ZIP digests identify the local archives. Source and transfer collections are downloaded separately."
     },
     "e5": {
       "model_id": "intfloat/e5-small-v2",
@@ -54,7 +54,8 @@
       "generator": "src/boro/controlled/data.py",
       "config": "experiments/controlled/config.json",
       "world_seed": 2026072907,
-      "version": "deterministic_generated_snapshot"
+      "version": "deterministic_generated_snapshot",
+      "initialization_seed_offset": 1000000
     },
     "source_tables": {
       "generator": "src/boro/figures and analysis scripts",
@@ -62,6 +63,12 @@
       "notes": "These are fixed analysis inputs used by the reported figures and summaries."
     }
   },
+  "source_snapshot": {
+    "generated_at": "2026-10-31T13:21:48+08:00",
+    "repository_commit": "175950228f9cbc8a794141a0301ca8e202b91f04",
+    "label": "boro-paper-snapshot-2026-10-31"
+  },
+  "base_commit": "d5067ac11645b8cc0cfbc7d78905d5b037b7a209",
   "summary": {
     "raw": {
       "files": 52,
@@ -76,8 +83,8 @@
       "size_bytes": 134977436
     },
     "source": {
-      "files": 69,
-      "size_bytes": 18272660
+      "files": 75,
+      "size_bytes": 21454337
     }
   },
   "files": [
@@ -1336,6 +1343,12 @@
       "sha256": "9b12289e785671a7dc9753b6898246a9dcdc614a59ca736c4f2c0b5dd1e26c8c"
     },
     {
+      "path": "data/source/NC_Source_Data.xlsx",
+      "category": "source",
+      "size_bytes": 2781529,
+      "sha256": "cc98c2eaf862a517b9f84c29825609ec8df2fb120feaf3644fb830e6cb83dab8"
+    },
+    {
       "path": "data/source/ade/ablation/means.csv",
       "category": "source",
       "size_bytes": 653,
@@ -1358,6 +1371,18 @@
       "category": "source",
       "size_bytes": 4218,
       "sha256": "d0d961f5644a853f572ecd370b0ee5085e6a22f270b7c85865fd4450f56b4274"
+    },
+    {
+      "path": "data/source/ade/boundary_ablation/ade_ap.csv",
+      "category": "source",
+      "size_bytes": 702,
+      "sha256": "2a17e810dd586c332a361ae691036d34544dc4661648a6e0e60b86bc0672e504"
+    },
+    {
+      "path": "data/source/ade/boundary_ablation/ade_curves.csv",
+      "category": "source",
+      "size_bytes": 328267,
+      "sha256": "4b1eefbd8bbe0ad4e1a11862b8bd835a32eb4bb4c705f767a4d6bd465b669065"
     },
     {
       "path": "data/source/ade/combined_per_seed.csv",
@@ -1498,6 +1523,12 @@
       "sha256": "bde58abd716f982b3759a1028e1fec4f62e23c0b7af659b5938cbeabf9c50e08"
     },
     {
+      "path": "data/source/controlled/parameter_study.csv",
+      "category": "source",
+      "size_bytes": 15185,
+      "sha256": "05a080c62981c0662a0c215ad0b8d1589d5277fa99945e196bd53912c520eb92"
+    },
+    {
       "path": "data/source/controlled/reference_boundary.csv",
       "category": "source",
       "size_bytes": 218,
@@ -1554,20 +1585,20 @@
     {
       "path": "data/source/controlled/test_recall_per_dataset.csv",
       "category": "source",
-      "size_bytes": 2720,
-      "sha256": "66aef3433ba2f971bec3fd7b1c4e97012466e8093f93fd5e7c7982552d1312be"
+      "size_bytes": 6946,
+      "sha256": "6c07f8b35e4abcb277185129f25d3097b7602f526c5c7aff0941b70bf0d579ca"
     },
     {
       "path": "data/source/ir/main_per_seed.csv",
       "category": "source",
-      "size_bytes": 72169,
-      "sha256": "abb2d76abede6973d1d5964bfa7aa7e42b242bc9bf557af647ce4e25d9222b58"
+      "size_bytes": 71898,
+      "sha256": "2de601b6099375809110eec4fa9fccb70db840dfc2aa6597676433cc7f6093c6"
     },
     {
       "path": "data/source/ir/main_summary.csv",
       "category": "source",
-      "size_bytes": 11535,
-      "sha256": "af02213f6b40f84715776b2ed0901fddee5f5c71749892f96849319c415fb662"
+      "size_bytes": 11480,
+      "sha256": "8b7ee04cdf4e5d051a9f622611c304c0729b9c6f8a8d5385e274ad39f13a2c2b"
     },
     {
       "path": "data/source/ir/panel_a_paired_deltas.csv",
@@ -1628,6 +1659,12 @@
       "category": "source",
       "size_bytes": 12598934,
       "sha256": "3437a36933c86a4ab442bc8cb12d2a00101bc6ccdbe5b3af331f30a64e752bde"
+    },
+    {
+      "path": "data/source/prsm/boundary_ablation/prsm_counts.csv",
+      "category": "source",
+      "size_bytes": 21091,
+      "sha256": "e7d76d668a9f95179401d7181da33e97345cf68e472db64ce3e5b66072ed64d0"
     },
     {
       "path": "data/source/prsm/boundary_metrics.csv",
@@ -1748,6 +1785,12 @@
       "category": "source",
       "size_bytes": 4406,
       "sha256": "3dd9c44d8f2ec8419eaa8c7d3a5bab4e730accb8409388ece4b51f4a95a40d31"
+    },
+    {
+      "path": "data/source/training_loss_epochs.csv",
+      "category": "source",
+      "size_bytes": 31003,
+      "sha256": "4aaf842941671b24120901981f24b5f97cfc35b0eafff7e8e1f18e867bb868ca"
     }
   ]
 }

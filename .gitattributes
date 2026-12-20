@@ -1,0 +1,4 @@
+*.csv text eol=lf
+*.xlsx binary
+*.gz binary
+*.npz binary

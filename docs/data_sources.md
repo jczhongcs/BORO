@@ -1,97 +1,55 @@
-# Data sources and downloads
+# Inputs and checksums
 
-This document lists the local inputs, public sources, and generated data used by BORO. Large raw inputs, downloaded collections, and pretrained weights are intentionally kept out of Git; the local snapshot used for the reported analyses is recorded in `data/manifest.json`. All paths below are relative to the repository root.
+Begin at the repository root. The [reproduction guide](reproducibility.md) lists the environments. Use the controlled environment for the quick demo, the source tables and the optional prediction checks. No external files are needed for numerical plotting.
 
-## Obtaining and preparing inputs
+## Inventory
 
-Run these commands from the repository root after installing the environment described in `docs/reproducibility.md`.
-
-`download_data.py` covers the public resources that have stable direct download endpoints:
+The snapshot label in [data/manifest.json](../data/manifest.json) is `boro-nc-review-d5067ac`. The inventory covers 75 source files, 52 raw inputs, 10 pretrained files and 147 processed files. The latter groups include externally obtained and derived files. The historical inventory and parent Git revision are identified separately. CSV digests refer to LF line endings. The Source Data workbook preserves the submitted values and sheet layout.
 
 ```bash
-# All supported BEIR collections and intfloat/e5-small-v2.
-python scripts/download_data.py --resource all
-
-# A selected set of BEIR collections or only the E5 files.
-python scripts/download_data.py --resource beir --datasets scifact fiqa
-python scripts/download_data.py --resource e5
-
-# Show the planned actions without downloading, extracting, or writing files.
+python scripts/verify_data.py
 python scripts/download_data.py --resource all --dry-run
-```
-
-The BEIR command writes archives and extracted collections below `data/raw/ir`. The E5 command writes the model files below `data/pretrained/e5`. Existing files are skipped. The downloader prints a SHA-256 digest for each newly downloaded file, but it does not rewrite the checked-in snapshot manifest.
-
-`prepare_data.py` handles the derived inputs used by the experiments:
-
-```bash
-# ADE split files for one or more seeds.
-python scripts/prepare_data.py --task ade --seeds 20260417
-
-# Deterministic controlled datasets from experiments/controlled/config.json.
-python scripts/prepare_data.py --task controlled --seeds 7103 7121
-
-# PrSM feature cache from the local XML files and feature models.
-python scripts/prepare_data.py --task prsm
-
-# BEIR directory preparation; missing collections are downloaded through the same endpoint.
-python scripts/prepare_data.py --task ir --ir-datasets scifact
-
-# Preview all available preparation actions without writing or downloading.
 python scripts/prepare_data.py --task all --dry-run
 ```
 
-ADE preparation requires the local `data/raw/ade/train.jsonl` and `test.jsonl`. PrSM preparation requires the local candidate XML files, the two file manifests under `data/processed/prsm`, and the feature models under `data/pretrained/prsm`. The controlled task is generated locally from the committed configuration. Use `--task all` only after the required ADE and PrSM inputs are available. Existing derived outputs are skipped rather than overwritten; remove a target yourself when a rebuild is intended.
+The default check verifies 75 source files and the two PrSM file lists. Use the scopes below after acquiring or creating each group. A byte mismatch may reflect differences in package versions, numerical libraries or compression. Investigate it before interpreting numerical results. The `all` scope requires the complete historical inputs and caches, including files outside the review distribution.
 
-## Version and SHA-256 manifest
-
-`data/manifest.json` uses schema `boro-data-manifest-v1` and currently labels the snapshot `boro-paper-snapshot-2026-10-31`. Each entry records a project-relative path, category, byte size, and SHA-256 digest. The current snapshot covers files under `data/raw`, `data/processed`, `data/pretrained`, and `data/source`; the manifest file itself is excluded. The manifest is a record of the data used for a result set, so replacing an input requires a new snapshot and a new manifest commit.
-
-To verify the complete manifest without downloading anything:
-
-```bash
-python - <<'PY'
-import hashlib
-import json
-from pathlib import Path
-
-root = Path('.')
-manifest = json.loads((root / 'data/manifest.json').read_text())
-for item in manifest['files']:
-    path = root / item['path']
-    digest = hashlib.sha256()
-    with path.open('rb') as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b''):
-            digest.update(block)
-    if path.stat().st_size != item['size_bytes'] or digest.hexdigest() != item['sha256']:
-        raise SystemExit(f'checksum mismatch: {item["path"]}')
-print(f"verified {len(manifest['files'])} files")
-PY
-```
+| Scope | Files | When to run |
+| --- | ---: | --- |
+| `ade` | 2 | After extracting the fixed split |
+| `prsm` | 51 | After extracting the XML and feature models |
+| `controlled` | 40 | After preparing the 20 main datasets |
+| `ade-splits` | 30 | After preparing the ten cleaned train, validation and test splits |
+| `prsm-cache` | 36 | After reconstructing train and test features |
+| `ir` | 9 | After obtaining E5 and the three BM25 pools |
 
 ## ADE detection
 
-The ADE copy is in `data/raw/ade/train.jsonl` and `data/raw/ade/test.jsonl`. It is a binary classification version of ADE Corpus V2 (Gurulingappa et al., 2012). An upstream mirror is available at [ADE Benchmark Corpus v2](https://huggingface.co/datasets/ade-benchmark-corpus/ade_corpus_v2). Because downloading the upstream corpus alone does not recreate the exact fixed split used by `boro.ade`, the fixed `train.jsonl` and `test.jsonl` files are distributed via [GitHub Releases](https://github.com/jczhongcs/BORO/releases) as `boro-ade-fixed-split.tar.gz` (SHA-256: `0485ffabf4d9c45e164771aa281204f61e5942fd07e89276c9065b1c26313831`). Extract it from the repository root:
+The study uses a binary sentence-classification version of ADE Corpus V2 (Gurulingappa et al., 2012). The [corpus mirror](https://huggingface.co/datasets/ade-benchmark-corpus/ade_corpus_v2) alone does not recreate this split. The original v1.0.0 archive includes `data/raw/ade/train.jsonl` and `test.jsonl`. Run each block in a clean directory tree and verify the archive before extraction. On Linux, `sha256sum -c -` can replace `shasum -a 256 -c -`.
 
 ```bash
-curl -L -O https://github.com/jczhongcs/BORO/releases/latest/download/boro-ade-fixed-split.tar.gz
-tar -xzf boro-ade-fixed-split.tar.gz
+curl -fL -O https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-ade-fixed-split.tar.gz &&
+echo '0485ffabf4d9c45e164771aa281204f61e5942fd07e89276c9065b1c26313831  boro-ade-fixed-split.tar.gz' | shasum -a 256 -c - &&
+tar -xzf boro-ade-fixed-split.tar.gz &&
+python scripts/verify_data.py --scope ade
 ```
 
 ## PrSM rescoring
 
-The candidate XML files used by the experiments are in `data/raw/prsm/train` and `data/raw/prsm/test`, and the four classical feature models are in `data/pretrained/prsm`. File mappings and labels are recorded in `data/processed/prsm/train_files.csv` and `data/processed/prsm/test_files.csv`; both manifests include SHA-256 hashes. The original vendor mass-spectrometry files are not included. The TopPIC candidate XML files and pretrained feature models required by `prepare_data.py --task prsm` are distributed via [GitHub Releases](https://github.com/jczhongcs/BORO/releases) as `boro-prsm-inputs.tar.gz` (SHA-256: `263df4e4871276636a32de24d17aba09bf3932dad14c1c06b0225e22fc01f791`). Extract it from the repository root:
+The v1.0.0 input archive includes 12 training and 35 test TopPIC XMLs under `data/raw/prsm/` and the four trained feature models under `data/pretrained/prsm/`. Reproduction starts at the candidate XML stage. Raw vendor spectra are outside this package. Verify the archive before loading its serialized models.
 
 ```bash
-curl -L -O https://github.com/jczhongcs/BORO/releases/latest/download/boro-prsm-inputs.tar.gz
-tar -xzf boro-prsm-inputs.tar.gz
+curl -fL -O https://github.com/jczhongcs/BORO/releases/download/v1.0.0/boro-prsm-inputs.tar.gz &&
+echo '263df4e4871276636a32de24d17aba09bf3932dad14c1c06b0225e22fc01f791  boro-prsm-inputs.tar.gz' | shasum -a 256 -c - &&
+tar -xzf boro-prsm-inputs.tar.gz &&
+python scripts/verify_data.py --scope prsm
 ```
 
-The paper uses the dataset label `FB_TO`. The local files use the historical identifier `FB_TeO`, so `FB_TO_1`–`FB_TO_3` correspond to `FB_TeO_1.xml`–`FB_TeO_3.xml`.
+The files [train_files.csv](../data/processed/prsm/train_files.csv) and [test_files.csv](../data/processed/prsm/test_files.csv) specify order, original identifiers and digests. Training file numbers 2–5 correspond to [PXD026137](https://www.ebi.ac.uk/pride/archive/projects/PXD026137), and 8–12 to [PXD026141](https://www.ebi.ac.uk/pride/archive/projects/PXD026141). Numbers 1, 6 and 7 are the zebrafish files FB_CB_1, FB_CB_2 and FB_CB_4. The three zebrafish test files have distinct FB_TeO identifiers. The submitted dataset table cites Lubeckyj et al. (2019) for the original zebrafish data and Basharat et al. (2020) for subsequent use. The archive above provides the six exact XML inputs. No PRIDE identifier is assigned here to those files.
 
-| Dataset label | Local identifier | Subsets | Upstream access |
-|---|---|---|---|
-| `FB_TO` | `FB_TeO` | `FB_TO_1`–`FB_TO_3` | Zebrafish download: [`https://bit.ly/3pkGB03`](https://bit.ly/3pkGB03) |
+| Test dataset | Local identifier | Subsets | Source |
+| --- | --- | --- | --- |
+| `FB_TeO` | `FB_TeO` | `FB_TeO_1`–`FB_TeO_3` | Frozen XML archive above |
 | `Human_L` | `Human_L` | `Human_L1`–`Human_L2` | [PRIDE PXD026178](https://www.ebi.ac.uk/pride/archive/projects/PXD026178) |
 | `Human_0` | `Human_0` | `Human_01`–`Human_04` | [PRIDE PXD026128](https://www.ebi.ac.uk/pride/archive/projects/PXD026128) |
 | `Human_E` | `Human_E` | `Human_E1`–`Human_E2` | [PRIDE PXD029703](https://www.ebi.ac.uk/pride/archive/projects/PXD029703) |
@@ -101,15 +59,9 @@ The paper uses the dataset label `FB_TO`. The local files use the historical ide
 | `AT` | `AT` | `AT_1`–`AT_5` | [PRIDE PXD034368](https://www.ebi.ac.uk/pride/archive/projects/PXD034368) |
 | `Yeast` | `Yeast` | `Yeast_1`–`Yeast_6` | [PRIDE PXD046651](https://www.ebi.ac.uk/pride/archive/projects/PXD046651) |
 
-The same dataset labels and subset names are listed in `data/source/prsm/datasets.csv`.
-
 ## Dense retrieval
 
-The IR loader downloads a collection when its directory is absent from `data/raw/ir`. The download URL is:
-
-```text
-https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/{name}.zip
-```
+The [IR instructions](ir.md) cover the [E5-small-v2 encoder](https://huggingface.co/intfloat/e5-small-v2), its tokenizer, the separate BM25 cache, query relevance labels and training commands. BEIR archives are extracted under `data/raw/ir/`. Preserve the original qrels, query identifiers and corpus identifiers. The download utility skips existing files.
 
 | Collection | Local archive | Download |
 |---|---|---|
@@ -121,16 +73,32 @@ https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/{name}.zip
 | FiQA | `data/raw/ir/fiqa.zip` | [`fiqa.zip`](https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/fiqa.zip) |
 | NFCorpus | `data/raw/ir/nfcorpus.zip` | [`nfcorpus.zip`](https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/nfcorpus.zip) |
 
-The relevance files used for evaluation are in `data/processed/ir/qrels`.
+## Companion archives
 
-## Controlled experiments
+[Release v1.1.0](https://github.com/jczhongcs/BORO/releases/tag/v1.1.0) provides three score archives and the frozen BM25 candidate pools. The ADE fixed split and PrSM inputs remain available under v1.0.0. Run the following commands from the repository root to download the four companion archives.
 
-The controlled datasets are generated from `experiments/controlled/config.json`. The 20 generated datasets are in `data/processed/controlled`; their JSON metadata record the world, sampling, and initialization seeds.
+```bash
+BASE=https://github.com/jczhongcs/BORO/releases/download/v1.1.0
+(
+set -e
+for name in boro-ade-scores boro-prsm-scores boro-controlled-scores boro-bm25-cache
+do
+  curl -fL -O "$BASE/$name.tar.gz"
+done
+)
+```
 
-## Pretrained models
+From the repository root, with all four archives in that directory, verify their [digests](asset-checksums.txt) and extract into empty destinations. To use a single archive, compare its SHA-256 against its line in the checksum file before extraction.
 
-The E5 tokenizer and weights are in `data/pretrained/e5`; the upstream model page is [intfloat/e5-small-v2](https://huggingface.co/intfloat/e5-small-v2). The four classical PrSM feature models are in `data/pretrained/prsm`.
+```bash
+(
+set -e
+shasum -a 256 -c docs/asset-checksums.txt
+for archive in boro-ade-scores.tar.gz boro-prsm-scores.tar.gz boro-controlled-scores.tar.gz boro-bm25-cache.tar.gz
+do
+  tar -xzf "$archive"
+done
+)
+```
 
-## Release contents
-
-A release should include the code, configurations, manifests, source tables, and any result or checkpoint files needed for the analyses being reported. The paper should cite the commit or release tag used for the analysis.
+See [the score guide](scores.md) for coverage, the missing historical validation files and runnable checks. The BM25 package supplies ordered training candidates. Full IR ranking files and large trained model checkpoints are outside this distribution.
